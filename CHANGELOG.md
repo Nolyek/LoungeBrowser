@@ -2,14 +2,15 @@
 
 ## 1.6.0 (not released yet)
 
+### Added
+
+- **Picture in picture.** Choose **Picture in Picture** in the Options menu (Start), or **Float Current Tab** in Quick Access, and the tab floats in a small window over everything else, games included. The video keeps playing without reloading. Quick Access sets where it sits, its size and its distance from the edge, expands it to almost the whole screen, and plays or pauses it. The picture moves out of the way of Steam's menu, Quick Access and the keyboard. **Back to Tab**, or A on the tab in the browser, puts it back. Based on Ross Squires's decky-pip, which is no longer maintained, with Fofer's fix for Steam Machine screens.
+- **Update notifications.** A new release now shows up the way store plugins' updates do: as a notification you can select to update, a badge on the plugin in Quick Access, and an **Update** button in Decky's plugin list. The plugin checks a minute after Steam starts and every six hours after, without having to open its panel. Decky's own notification setting and freezing the plugin both apply.
+
 ### Changed
 
 - Web Browser Plus is now called **Lounge Browser**. Decky and its folders keep the old name, `WebBrowserPlus`, so updating from 1.5.1 works as before and your settings stay where they are.
 - The GitHub repository is now [Nolyek/LoungeBrowser](https://github.com/Nolyek/LoungeBrowser). The old address still leads there, and earlier versions find updates through it.
-
-### Added
-
-- **Picture in picture.** Choose **Picture in Picture** in the Options menu (Start), or **Float Current Tab** in Quick Access, and the tab floats in a small window over everything else, games included. The video keeps playing without reloading. Quick Access sets where it sits, its size and its distance from the edge, expands it to almost the whole screen, and plays or pauses it. The picture moves out of the way of Steam's menu, Quick Access and the keyboard. **Back to Tab**, or A on the tab in the browser, puts it back. Based on Ross Squires's decky-pip, which is no longer maintained, with Fofer's fix for Steam Machine screens.
 
 ## 1.5.1 (2026-12-23)
 

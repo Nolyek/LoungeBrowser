@@ -19,7 +19,7 @@ It started as a fork of Jesse Bofill's [Web Browser](https://github.com/jessebof
 - **Built for the Steam Controller on a TV.** R5 / L5 jump between links and A follows them, the D-pad scrolls, A on a text box brings up the keyboard, and Select goes straight to the address bar.
 - **Shares a Steam menu entry module with [Steamcord](https://github.com/Necrosiak/Steamcord)**, so the two plugins' entries sit together and don't fight over the menu. The entry shows how many tabs are open and glows while the browser runs.
 - **Browser-style tabs**, lined up from the left, with the selected tab lighter and the focused tab underlined.
-- **Updates from Quick Access.** An **Update** button appears there when there's a new release.
+- **Update notifications like a store plugin's.** A new release shows up in Steam's notifications, as a badge on the plugin in Quick Access, and as an **Update** button in Decky's plugin list, even though the plugin isn't in Decky's store.
 - **Quick Access shortcuts:** an **Open Browser** button that shows how many tabs are open, and **Add to Default Tabs**, which asks first and won't add a page twice.
 - The address bar follows links and tab switches.
 
@@ -37,7 +37,13 @@ You need [Decky Loader](https://decky.xyz/).
    ```
    and press **Install**.
 
-After that, updates show up as an **Update** button in the plugin's Quick Access panel. The plugin checks for a new version at most every six hours.
+After that, the plugin tells you about new versions the way Decky does for its store plugins:
+
+- a notification when a new version comes out (select it to update), once per version
+- a badge on the plugin's icon in Quick Access, and an **Update** button in Decky's plugin list (Decky's **Update all** includes it)
+- an **Update** button at the top of the plugin's own Quick Access panel
+
+It checks a minute after Steam starts, then at most every six hours. Decky's **Notifications > Plugin updates** setting turns the notification off, and freezing the plugin in Decky's plugin list hides its updates there.
 
 Until version 1.6.0 the plugin was called Web Browser Plus, and this repository was `Nolyek/DeckWebBrowser`. The zip, Decky and the plugin's folders still use the old plugin name (`WebBrowserPlus`), and GitHub sends the old repository address here, so earlier versions update as usual.
 

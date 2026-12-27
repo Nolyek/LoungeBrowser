@@ -26,6 +26,8 @@ interface Settings {
     pipPosition?: number
     pipSize?: number
     pipMargin?: number
+    /** The newest version a toast has announced, so each is announced once */
+    announcedUpdate?: string
 }
 
 interface History {
