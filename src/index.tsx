@@ -19,6 +19,7 @@ import { registerForOnResumeFromSuspend } from './lib/SleepManager';
 import { PictureInPicture } from './components/PictureInPicture';
 import { pipManager } from './classes/PipManager';
 import { registerDeckyUpdates } from './lib/deckyUpdates';
+import { reloadAfterUpdate } from './lib/reloadAfterUpdate';
 
 // The address bar patch gives up if Steam's header can't be found while the plugin loads, as when Decky reloads plugins
 // while its settings are open. Steam's header is there once the browser opens, so try again then.
@@ -63,6 +64,7 @@ export default definePlugin((serverApi: ServerAPI) => {
     }, 30000)
     patchSearchBar()
     const unregisterDeckyUpdates = registerDeckyUpdates(serverApi.toaster)
+    const cancelReload = reloadAfterUpdate(serverApi.toaster)
     const unregisterOnResume = registerForOnResumeFromSuspend(patchSearchBar).unregister
     const unregisterForAppLifetime = SteamClient.GameSessions.RegisterForAppLifetimeNotifications(patchSearchBar).unregister
     const unregisterForAppOvelay = SteamClient.Overlay.RegisterForOverlayActivated(() => { if (searchBarState.useFallbackSearch) patchSearchBar() }).unregister;
@@ -79,6 +81,7 @@ export default definePlugin((serverApi: ServerAPI) => {
             unregisterMenu()
             unpatchSearchBar()
             unregisterDeckyUpdates()
+            cancelReload()
             unregisterOnResume()
             unregisterForAppLifetime()
             unregisterForAppOvelay()

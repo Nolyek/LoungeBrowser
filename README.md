@@ -43,6 +43,8 @@ After that, the plugin tells you about new versions the way Decky does for its s
 - a badge on the plugin's icon in Quick Access, and an **Update** button in Decky's plugin list (Decky's **Update all** includes it)
 - an **Update** button at the top of the plugin's own Quick Access panel
 
+After an update installs, the plugin reloads Steam's interface once, a few seconds after a notification, so the new version starts clean instead of on top of what the old one left behind. Only the interface reloads, not Steam itself. If a game is running, it waits until you quit.
+
 It checks a minute after Steam starts, then at most every six hours. Decky's **Notifications > Plugin updates** setting turns the notification off, and freezing the plugin in Decky's plugin list hides its updates there.
 
 Until version 1.6.0 the plugin was called Web Browser Plus, and this repository was `Nolyek/DeckWebBrowser`. The zip, Decky and the plugin's folders still use the old plugin name (`WebBrowserPlus`), and GitHub sends the old repository address here, so earlier versions update as usual.

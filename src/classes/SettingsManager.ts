@@ -28,6 +28,8 @@ interface Settings {
     pipMargin?: number
     /** The newest version a toast has announced, so each is announced once */
     announcedUpdate?: string
+    /** The version that last loaded, to notice an update */
+    lastVersion?: string
 }
 
 interface History {
@@ -55,6 +57,8 @@ export class SettingsManager {
     favorites: Favorites
     history: History
     settingsLoaded: boolean
+    /** Whether settings were already saved before this load, as opposed to a fresh install */
+    hadSettings = false
     favoritesLoaded: boolean
     historyLoaded: boolean
     settingsLoad: Promise<ServerResponse<Settings>> | undefined
@@ -84,6 +88,7 @@ export class SettingsManager {
                 if (Object.keys(result).length === 0) {
                     this.saveDataSet('settings')
                 } else {
+                    this.hadSettings = true
                     this.settings = result
                     if (!result.menuPosition) {
                         this.settings.menuPosition = 3
@@ -116,12 +121,13 @@ export class SettingsManager {
     }
 
     saveSetting(settingName: keyof Settings) {
-        backendService.serverApi!.callPluginMethod<BackendSaveSettingArgs>('save_setting', { key: settingName, value: this.settings[settingName] })
+        return backendService.serverApi!.callPluginMethod<BackendSaveSettingArgs>('save_setting', { key: settingName, value: this.settings[settingName] })
     }
 
+    /** Resolves to the backend's answer, for the few callers that need to know it was saved */
     setSetting<Setting extends keyof Settings>(settingName: Setting, value: Settings[Setting]) {
         this.settings[settingName] = value
-        this.saveSetting(settingName)
+        return this.saveSetting(settingName)
     }
 
     saveDataSet(dataSet: SaveDataSetType) {
