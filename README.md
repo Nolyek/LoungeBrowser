@@ -1,121 +1,109 @@
-<h1 align="center">Web Browser Plus for Steam Deck and Steam Machine</h1>
+<h1 align="center">Web Browser Plus</h1>
 
-<div align="center">A fork of <a href="https://github.com/jessebofill/DeckWebBrowser">Web Browser</a> by Jesse Bofill, kept working on the new Steam client</div>
+<div align="center">A tabbed web browser for Steam's Game Mode, made for the Steam Machine and Steam Controller and still at home on the Steam Deck.</div>
 <br>
 
-> **About this fork**
-> - It's based on Jesse Bofill's plugin and on [Lexodeus's fixes](https://github.com/Lexodeus/DeckWebBrowser) for the new Steam client. The first-run warning and QR code windows use [GeorgeElRaed's fix](https://github.com/jessebofill/DeckWebBrowser/pull/44).
-> - **Most of the changes made in this fork were written with AI help.** Decky's plugin store doesn't accept AI-written code, so this version isn't in the store and has to be installed from its link.
-> - It's licensed under GPL-3.0, like the original.
-> - The Steam menu entry uses the shared menu module from [Steamcord](https://github.com/Necrosiak/Steamcord) by Necrosiak, so both plugins' entries sit together. That file is under the BSD-3-Clause license: see `LICENSES/Steamcord-BSD-3-Clause.txt`.
+Web Browser Plus is a [Decky Loader](https://decky.xyz/) plugin. It opens a full browser inside Steam, with tabs, an address bar, favorites and controller shortcuts, so you can look up a guide, watch a video or check a site without leaving Game Mode.
 
-![Web browser screenshot of google front page](assets/screenshots/main.png)
+It started as a fork of Jesse Bofill's [Web Browser](https://github.com/jessebofill/DeckWebBrowser) plugin. That plugin stopped working on the new Steam client. This fork keeps it working there and adds features of its own.
 
-##### *WARNING: This plugin uses the Steam Deck's built in Chromium Embedded Framework. This version of CEF is known to have security flaws. Caution is advised when navigating to external and unreputable sites. Some sites may exploit these secrity flaws and allow malicious code to be executed on your device. Use at your own risk.*
+> **Before you install**
+> - **Most of this fork's changes were written with AI help.** Decky's plugin store doesn't accept AI-written code, so Web Browser Plus isn't in the store: you install it from a link (see [Installing](#installing)).
+> - It can't run alongside the original Web Browser plugin. Uninstall that one first.
+> - The browser is Steam's built-in Chromium (CEF), which is often behind on security fixes. Be careful on sites you don't trust.
 
-## Features
+## What's different from the original
 
-### Overview
-- Multiple tabs
-- Integrated search/ url bar with search engine of choice
-- Create favorites (inclcuding folders for organization)
-- User customizeable home page/ default tabs
-- Easily launch via the Steam Deck menu
-- Limited gamepad navigation support
-- Backgrounding
-- Inspect tabs/ use devtools
-- Microphone Support
+- **Works on the new Steam client** (SteamOS 3.9.8 and later, Decky 4), where the original crashes with an error page or stops loading its settings.
+- **Built for the Steam Controller on a TV.** R5 / L5 jump between links and A follows them, the D-pad scrolls, A on a text box brings up the keyboard, and Select goes straight to the address bar.
+- **Shares a Steam menu entry module with [Steamcord](https://github.com/Necrosiak/Steamcord)**, so the two plugins' entries sit together and don't fight over the menu. The entry shows how many tabs are open and glows while the browser runs.
+- **Browser-style tabs**, lined up from the left, with the selected tab lighter and the focused tab underlined.
+- **Updates from Quick Access.** An **Update** button appears there when there's a new release.
+- **Quick Access shortcuts:** an **Open Browser** button that shows how many tabs are open, and **Add to Default Tabs**, which asks first and won't add a page twice.
+- The address bar follows links and tab switches.
 
-### Tabs
-Easily open, close and navigate between multiple tabs with just the touch of a button.
+The full list is in [CHANGELOG.md](CHANGELOG.md).
 
-![Web browser screenshot of deckbrew.xyz and other open tabs](assets/screenshots/deckbrew.jpg)
+## Installing
 
+You need [Decky Loader](https://decky.xyz/).
 
-### Search/ URL Bar
-Use the integrated Steam Deck search bar to search the web using the search engine of your choice or enter a url to navigate to directly.
-
-![Web browser search bar screenshot](assets/screenshots/search-bar.jpg)
-
-### Favorites
-Easily create favorites to save web pages and open them quickly from the context menu. You can even create folders and subfolders as many levels deep as you want to keep your favorites organized.
-
-![Favorites menu screenshot](assets/screenshots/favorites.jpg)
-
-### Home Page/ Default Tabs
-The set home page will automatically load when a new tab is opened. Custom default tabs can also be set, which will automatically be opened every time the browser starts.
-
-![Quick access menu screenshot showing list of default tabs/ home page](assets/screenshots/qam.jpg)
-
-### Main Menu Icon
-An icon is added to the Steam Deck's main menu to quickly access the browser. When the browser is running the menu icon will be highlighted with a glow.
-
-![Main menu icon screenshot](assets/screenshots/main-menu.jpg)
-
-### Gamepad Support
-The browser makes use of the Steam Deck's controls to perform it's main tasks and navigate webpages.
-
-#### Full List of Controls
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/y-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/y-dark.svg"><img height="16px" alt="Y Button:" title="Y Button" src="assets/button-icons/y-dark.svg"></picture> Open a new tab
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/x-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/x-dark.svg"><img height="16px" alt="X Button:" title="X Button" src="assets/button-icons/x-dark.svg"></picture> Close tab
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/l1-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/l1-dark.svg"><img height="16px" alt="L1 Button" title="L1 Button" src="assets/button-icons/l1-dark.svg"></picture> /
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/r1-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/r1-dark.svg"><img height="16px" alt="R1 Button:" title="R1 Button" src="assets/button-icons/r1-dark.svg"></picture> Previous/ Next tab
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/start-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/start-dark.svg"><img height="16px" alt="Start Button:" title="Start Button" src="assets/button-icons/start-dark.svg"></picture> Open context menu
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/l4-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/l4-dark.svg"><img height="16px" alt="L4 Button" title="L4 Button" src="assets/button-icons/l4-dark.svg"></picture> /
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/r4-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/r4-dark.svg"><img height="16px" alt="R4 Button:" title="R4 Button" src="assets/button-icons/r4-dark.svg"></picture> Page back/ forward
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/l5-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/l5-dark.svg"><img height="16px" alt="L5 Button" title="L5 Button" src="assets/button-icons/l5-dark.svg"></picture> /
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/r5-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/r5-dark.svg"><img height="16px" alt="R5 Button:" title="R5 Button" src="assets/button-icons/r5-dark.svg"></picture> "Shift" + "Tab" key/ "Tab" key (selects previous/ next element on page)
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_up-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/dpad_up-dark.svg"><img height="16px" alt="D Pad Up" title="D Pad Up" src="assets/button-icons/dpad_up-dark.svg"></picture> /
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_down-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/dpad_down-dark.svg"><img height="16px" alt="D Pad Down:" title="D Pad Down" src="assets/button-icons/dpad_down-dark.svg"></picture> "Page Up"/ "Page Down" key
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_left-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/dpad_left-dark.svg"><img height="16px" alt="D Pad Left" title="D Pad Left" src="assets/button-icons/dpad_left-dark.svg"></picture> /
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_right-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/dpad_right-dark.svg"><img height="16px" alt="D Pad Right:" title="D Pad Right" src="assets/button-icons/dpad_right-dark.svg"></picture> "Arrow Left"/ "Arrow Right" key
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/a-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/a-dark.svg"><img height="16px" alt="A Button:" title="A Button" src="assets/button-icons/a-dark.svg"></picture> "Enter" key
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/b-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/b-dark.svg"><img height="16px" alt="B Button:" title="B Button" src="assets/button-icons/b-dark.svg"></picture> If page has focus it will defocus it and set focus to the tab bar/ if page is not focused it will navigate back in the Steam UI
-
-
-### Backgrounding
-Each browser tab runs in the background and stays loaded even when you navigate somewhere else on the Steam Deck, meaning pages don't need to reload when navigating out of the browser and back. You can even play music or youtube videos in the background while playing a game!
-
-*Note: The browser always has to have at least one tab open. To terminate all tabs press the "X" button on the main menu browser item or select "Kill Browser" from the context menu.
-
-### Inspect/ Dev Tools
-An inspect button is present in the context menu to easily use the integrated CEF dev tools just like you would in Chrome!
-
-![Inpect tab screenshot](assets/screenshots/inspect.jpg)
-
-### Microphone Support
-A custom solution is implemented in order to support microphone access. This feature may not work on all websites (like Google) however most should be supported. A prompt asking user for permisson will be shown the first time a page requests access to the microphone, and permission will be reset every time a page reloads or new page loads. For security reasons permissions are not saved, and the requirement for user to explicitly grant permission every time a page is navigated to is intentional. Once the user has allowed/ denied access, a mic icon indicating whether permission is granted, will be shown next to the tab title.  
-
-Note: If a page says "micphone access denied" without showing showing the user prompt first, simply refresh the page and the prompt should now work when the page requests access again. 
-
-## Installation
-You need [Decky Loader](https://wiki.deckbrew.xyz/en/user-guide/install).
-
-1. **Uninstall the original Web Browser plugin.** Both use the same page inside Steam, so they can't run together.
+1. **Uninstall the original Web Browser plugin**, if you have it. Both use the same page inside Steam.
 2. In Decky's settings, turn on **Developer mode**.
-3. On the **Developer** tab, enter the address of `WebBrowserPlus.zip` from this repository's latest release and press **Install**. It ends in `/releases/latest/download/WebBrowserPlus.zip`.
+3. On Decky's **Developer** tab, under **Install Plugin from URL**, enter:
+   ```
+   https://github.com/Nolyek/DeckWebBrowser/releases/latest/download/WebBrowserPlus.zip
+   ```
+   and press **Install**.
 
-When there's a new version, an **Update** button appears in the plugin's Quick Access panel.
+After that, updates show up as an **Update** button in the plugin's Quick Access panel. The plugin checks for a new version at most every six hours.
 
 ### Keeping your settings from the original
-Run this in desktop mode before you open the browser for the first time:
+
+Your home page, default tabs and favorites from the original plugin can come along. Run this in Desktop Mode (or over SSH) **before** you open Web Browser Plus for the first time:
 
 ```bash
 sudo cp -aT ~/homebrew/settings/DeckWebBrowser ~/homebrew/settings/WebBrowserPlus
 sudo systemctl restart plugin_loader
 ```
 
-## Making a release
-1. Change `version` in `package.json` and add the changes to `CHANGELOG.md`.
-2. Commit, then push a matching tag, for example `git tag v1.5.0 && git push origin v1.5.0`.
+## Using it
 
-GitHub builds the plugin and attaches the zip to a new release.
+Open the browser from **Browser** in the Steam menu, or with **Open Browser** in the plugin's Quick Access panel. It starts with your default tabs, and after that goes back to the tabs you have open.
+
+- **Tabs:** keep as many as you like. Each stays loaded while you're elsewhere in Steam, so music and videos keep playing while you game.
+- **Address bar:** Steam's own bar at the top of the screen. Type a web address to go there, or anything else to search with your chosen search engine (Google, Bing, Yahoo, or a custom search address).
+- **Favorites:** save pages from the **Options** menu (Start), in folders as deep as you like.
+- **Home page and default tabs:** the home page opens in each new tab, and the default tabs open every time the browser starts. Set them from the Options menu and change them in Quick Access.
+- **Microphone:** a page that asks for the microphone shows a prompt first. Permission resets every time the page loads, on purpose. If a site says the microphone is blocked without asking, reload the page.
+- **Inspect:** the Options menu opens Chromium's developer tools for the current tab.
+- **Closing it:** **Kill Browser** in Quick Access, or in the Options menu, closes every tab.
+
+### Controls
+
+| Button | What it does |
+|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/a-light.svg"><img height="16px" alt="A" src="assets/button-icons/a-dark.svg"></picture> | Follow the highlighted link, or open the keyboard on a text box |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/b-light.svg"><img height="16px" alt="B" src="assets/button-icons/b-dark.svg"></picture> | From the page, go up to the tab bar; from the tab bar, leave the browser (tabs stay open) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/x-light.svg"><img height="16px" alt="X" src="assets/button-icons/x-dark.svg"></picture> | Close tab |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/y-light.svg"><img height="16px" alt="Y" src="assets/button-icons/y-dark.svg"></picture> | New tab |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/l1-light.svg"><img height="16px" alt="LB" src="assets/button-icons/l1-dark.svg"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/r1-light.svg"><img height="16px" alt="RB" src="assets/button-icons/r1-dark.svg"></picture> | Previous / next tab |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/l5-light.svg"><img height="16px" alt="L5" src="assets/button-icons/l5-dark.svg"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/r5-light.svg"><img height="16px" alt="R5" src="assets/button-icons/r5-dark.svg"></picture> | Previous / next link or button on the page |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/l4-light.svg"><img height="16px" alt="L4" src="assets/button-icons/l4-dark.svg"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/r4-light.svg"><img height="16px" alt="R4" src="assets/button-icons/r4-dark.svg"></picture> | Page back / forward |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_up-light.svg"><img height="16px" alt="D-pad up" src="assets/button-icons/dpad_up-dark.svg"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_down-light.svg"><img height="16px" alt="D-pad down" src="assets/button-icons/dpad_down-dark.svg"></picture> | Scroll a screen up / down (Page Up / Page Down) |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_left-light.svg"><img height="16px" alt="D-pad left" src="assets/button-icons/dpad_left-dark.svg"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_right-light.svg"><img height="16px" alt="D-pad right" src="assets/button-icons/dpad_right-dark.svg"></picture> | Left / right arrow keys |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/select-light.svg"><img height="16px" alt="Select" src="assets/button-icons/select-dark.svg"></picture> | Go to the address bar, with the keyboard open |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/start-light.svg"><img height="16px" alt="Start" src="assets/button-icons/start-dark.svg"></picture> | Options menu: home, refresh, favorites, home page, default tabs, inspect |
+
+The trackpad or a mouse works as a pointer too. Steam's own pages, such as the Steam Store, take the controller themselves: the D-pad and A go to them, and the other buttons still work as above.
+
+## If something goes wrong
+
+- **The browser or its menu entry doesn't appear:** restart Decky (or the Steam Machine). A missing menu entry usually comes back by itself within 30 seconds.
+- **Logs:** on the Steam Machine or Deck, `ls -t ~/homebrew/logs/WebBrowserPlus/`, or `journalctl -u plugin_loader -n 100`.
+- **Bugs and ideas:** open an issue on [this repository](https://github.com/Nolyek/DeckWebBrowser/issues), not on the original plugin's.
+
+## Credits
+
+- **Jesse Bofill** wrote the original [Web Browser](https://github.com/jessebofill/DeckWebBrowser) plugin, which this is built on. You can support them on [Ko-fi](https://ko-fi.com/jessebofill).
+- **[Lexodeus](https://github.com/Lexodeus/DeckWebBrowser)** made the fixes for the new Steam client that this fork started from (1.4.3-4).
+- **GeorgeElRaed** fixed the blank first-run warning and QR code windows ([pull request #44](https://github.com/jessebofill/DeckWebBrowser/pull/44)).
+- **Necrosiak** wrote the shared Steam menu module from [Steamcord](https://github.com/Necrosiak/Steamcord).
+
+## License
+
+Web Browser Plus is licensed under GPL-3.0, like the original: see [LICENSE](LICENSE).
+
+The shared Steam menu module (`src/steamMenu.tsx`) comes from Steamcord and is under the BSD-3-Clause license: see [LICENSES/Steamcord-BSD-3-Clause.txt](LICENSES/Steamcord-BSD-3-Clause.txt).
+
+## Building and releasing
+
+```bash
+npx pnpm@9 install --frozen-lockfile
+npx pnpm@9 run build
+bash scripts/package.sh      # makes out/WebBrowserPlus.zip
+```
+
+To release, change `version` in `package.json`, add the changes to `CHANGELOG.md`, commit, and push a matching tag, such as `git tag v1.5.1 && git push origin v1.5.1`. GitHub builds the plugin and attaches the zip to a new release. A tag with a hyphen, such as `v1.6.0-rc.1`, becomes a pre-release: the install link and the Update button skip it, and testers install it from `.../releases/download/v1.6.0-rc.1/WebBrowserPlus.zip`.
+
+Please don't send this fork's code to the original plugin or to Lexodeus's: because of the AI-written code, it could get their plugin turned away from Decky's store.
