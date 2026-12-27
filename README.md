@@ -1,9 +1,9 @@
 <h1 align="center">Web Browser Plus</h1>
 
-<div align="center">A tabbed web browser for Steam's Game Mode, made for the Steam Machine and Steam Controller and still at home on the Steam Deck.</div>
+<div align="center">A tabbed web browser for Steam's Game Mode, with picture in picture, made for the Steam Machine and Steam Controller and still at home on the Steam Deck.</div>
 <br>
 
-Web Browser Plus is a [Decky Loader](https://decky.xyz/) plugin. It opens a full browser inside Steam, with tabs, an address bar, favorites and controller shortcuts, so you can look up a guide, watch a video or check a site without leaving Game Mode.
+Web Browser Plus is a [Decky Loader](https://decky.xyz/) plugin. It opens a full browser inside Steam, with tabs, an address bar, favorites and controller shortcuts, so you can look up a guide, watch a video or check a site without leaving Game Mode. Any tab can float over your game in a picture-in-picture window.
 
 It started as a fork of Jesse Bofill's [Web Browser](https://github.com/jessebofill/DeckWebBrowser) plugin. That plugin stopped working on the new Steam client. This fork keeps it working there and adds features of its own.
 
@@ -14,6 +14,7 @@ It started as a fork of Jesse Bofill's [Web Browser](https://github.com/jessebof
 
 ## What's different from the original
 
+- **Picture in picture:** float any tab in a small window over your game, and keep watching while you play. See [Picture in picture](#picture-in-picture).
 - **Works on the new Steam client** (SteamOS 3.9.8 and later, Decky 4), where the original crashes with an error page or stops loading its settings.
 - **Built for the Steam Controller on a TV.** R5 / L5 jump between links and A follows them, the D-pad scrolls, A on a text box brings up the keyboard, and Select goes straight to the address bar.
 - **Shares a Steam menu entry module with [Steamcord](https://github.com/Necrosiak/Steamcord)**, so the two plugins' entries sit together and don't fight over the menu. The entry shows how many tabs are open and glows while the browser runs.
@@ -59,6 +60,19 @@ Open the browser from **Browser** in the Steam menu, or with **Open Browser** in
 - **Inspect:** the Options menu opens Chromium's developer tools for the current tab.
 - **Closing it:** **Kill Browser** in Quick Access, or in the Options menu, closes every tab.
 
+### Picture in picture
+
+Float a tab over everything else in Steam, games included, to keep a video, stream or guide in view while you play.
+
+- **Start it** with **Picture in Picture** in the Options menu (Start). The browser closes and the tab keeps playing in a small window. You can also use **Float Current Tab** in Quick Access, which floats the tab the browser is showing.
+- **Adjust it** in the plugin's Quick Access panel, which has controls for the picture while it's up:
+  - **Play / Pause** for the video on the page
+  - **Expand** to fill almost the whole screen
+  - **Position** (eight spots around the edge), **Size** and **Margin** (how far it sits from the edge)
+- **Stop it** with **Back to Tab**, which opens the browser on that tab, or **Stop Picture in Picture**, which leaves you where you are. In the browser, the tab shows a placeholder while it floats: press A on it to bring the page back.
+
+The picture moves aside for Steam's menu, Quick Access and the on-screen keyboard. You can't click or type in it; bring it back to the tab for that. Video with DRM, as on Netflix or Disney+, often won't play in Steam's browser, in or out of the picture. Only one tab floats at a time, and closing that tab or killing the browser ends it.
+
 ### Controls
 
 | Button | What it does |
@@ -73,7 +87,7 @@ Open the browser from **Browser** in the Steam menu, or with **Open Browser** in
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_up-light.svg"><img height="16px" alt="D-pad up" src="assets/button-icons/dpad_up-dark.svg"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_down-light.svg"><img height="16px" alt="D-pad down" src="assets/button-icons/dpad_down-dark.svg"></picture> | Scroll a screen up / down (Page Up / Page Down) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_left-light.svg"><img height="16px" alt="D-pad left" src="assets/button-icons/dpad_left-dark.svg"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_right-light.svg"><img height="16px" alt="D-pad right" src="assets/button-icons/dpad_right-dark.svg"></picture> | Left / right arrow keys |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/select-light.svg"><img height="16px" alt="Select" src="assets/button-icons/select-dark.svg"></picture> | Go to the address bar, with the keyboard open |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/start-light.svg"><img height="16px" alt="Start" src="assets/button-icons/start-dark.svg"></picture> | Options menu: home, refresh, favorites, home page, default tabs, inspect |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/start-light.svg"><img height="16px" alt="Start" src="assets/button-icons/start-dark.svg"></picture> | Options menu: home, refresh, picture in picture, favorites, home page, default tabs, inspect |
 
 The trackpad or a mouse works as a pointer too. Steam's own pages, such as the Steam Store, take the controller themselves: the D-pad and A go to them, and the other buttons still work as above.
 
@@ -89,12 +103,15 @@ The trackpad or a mouse works as a pointer too. Steam's own pages, such as the S
 - **[Lexodeus](https://github.com/Lexodeus/DeckWebBrowser)** made the fixes for the new Steam client that this fork started from (1.4.3-4).
 - **GeorgeElRaed** fixed the blank first-run warning and QR code windows ([pull request #44](https://github.com/jessebofill/DeckWebBrowser/pull/44)).
 - **Necrosiak** wrote the shared Steam menu module from [Steamcord](https://github.com/Necrosiak/Steamcord).
+- **Ross Squires** made [decky-pip](https://github.com/rossimo/decky-pip), the picture-in-picture plugin that this fork's picture in picture is based on. It's no longer maintained. **Fofer**'s fork, [decky-steam-pip](https://github.com/Fofer/decky-steam-pip), showed how to size the picture on a Steam Machine.
 
 ## License
 
 Web Browser Plus is licensed under GPL-3.0, like the original: see [LICENSE](LICENSE).
 
 The shared Steam menu module (`src/steamMenu.tsx`) comes from Steamcord and is under the BSD-3-Clause license: see [LICENSES/Steamcord-BSD-3-Clause.txt](LICENSES/Steamcord-BSD-3-Clause.txt).
+
+The picture-in-picture placement (`src/components/PictureInPicture.tsx`) and Steam composition lookup (`src/lib/uiComposition.ts`) are adapted from decky-pip, also under the BSD-3-Clause license: see [LICENSES/decky-pip-BSD-3-Clause.txt](LICENSES/decky-pip-BSD-3-Clause.txt).
 
 ## Building and releasing
 

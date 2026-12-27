@@ -1,10 +1,12 @@
 import { Focusable, GamepadEvent, FooterLegendProps, GamepadButton, sleep, GamepadEventDetail } from "decky-frontend-lib";
-import { VFC, useContext, useEffect } from "react";
+import { VFC, useContext, useEffect, useRef } from "react";
 import { BrowserContainer } from "./native-components/BrowserContainer";
 import { TabManager } from "../classes/TabManager";
 import { BrowserMountAnimationContext } from "./TabbedBrowser";
 import { browserClasses } from '../lib/staticClasses';
 import { backendService } from '../classes/BackendService';
+import { usePip } from '../classes/PipManager';
+import { endPip } from '../lib/utils';
 
 // Runs inside the page, so it can't use anything from outside its own body
 const pageHasTextFieldFocused = () => {
@@ -36,11 +38,38 @@ export const BrowserTab: VFC<BrowserTabProps> = (props: BrowserTabProps) => {
     const containerClass = 'focus-container';
     const { browser, tabId, tabManager, getNavNode, clearNavNode, focusableActionProps } = props
     const browserMountAnimation = useContext(BrowserMountAnimationContext)
+    const floating = usePip().isFloating(tabId)
+    const wasFloating = useRef(floating)
     if (!browserMountAnimation.done) return <></>;
 
     useEffect(() => {
         return () => clearNavNode()
     }, [])
+
+    // The page and the placeholder are different elements to focus
+    if (wasFloating.current !== floating) {
+        wasFloating.current = floating
+        clearNavNode()
+    }
+
+    // Steam's browser container would hide the tab's page, or pull it back from the picture, so leave it out
+    if (floating) {
+        const placeholder = (
+            <Focusable
+                className={containerClass}
+                noFocusRing={true}
+                style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                {...focusableActionProps}
+                onActivate={() => endPip()}
+                onOKActionDescription='Bring Back'
+            >
+                <div style={{ fontSize: '20px', fontWeight: 'bold' }}>Playing in picture in picture</div>
+                <div style={{ opacity: 0.7 }}>Press A to bring it back to this tab.</div>
+            </Focusable>
+        )
+        getNavNode(placeholder)
+        return placeholder
+    }
 
     const element = (
         <Focusable

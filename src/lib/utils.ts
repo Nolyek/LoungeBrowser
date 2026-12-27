@@ -4,6 +4,8 @@ import { tabManager } from '../classes/TabManager';
 import { routePath } from '../init';
 import { GamepadUIAudio, SFXPath } from './GamepadUIAudio';
 import { OnCancelType } from '../classes/BrowserTabHandler';
+import { pipManager } from '../classes/PipManager';
+import { showBrowserTab } from '../components/TabbedBrowser';
 
 
 export const killBrowser = async (onClose?: () => void) => {
@@ -30,6 +32,24 @@ export function addClasses(...strings: any[]) {
 export const openBrowser = () => {
     Router.CloseSideMenus();
     if (window.location.pathname !== '/routes' + routePath) Router.Navigate(routePath);
+};
+
+/** Floats the browser's current tab over the rest of Steam. From the browser, also goes back to wherever you were before it. */
+export const startPip = (leaveBrowser = true) => {
+    if (!status.running) return;
+    pipManager.start(tabManager.getActiveTabHandler());
+    if (leaveBrowser && window.location.pathname === '/routes' + routePath) Navigation.NavigateBack();
+};
+
+/** Puts the floating tab back in the browser, and opens the browser on it unless stayHere is set. */
+export const endPip = (stayHere = false) => {
+    const handler = pipManager.handler;
+    if (!handler) return;
+    pipManager.stop();
+    if (stayHere || tabManager.getTabIndexById(handler.id) < 0) return;
+    tabManager.setActiveTabById(handler.id);
+    showBrowserTab(handler.id);
+    openBrowser();
 };
 
 export const openUrl = (url: string, inNewtab?: boolean, autoKill = false) => {

@@ -23,6 +23,9 @@ interface Settings {
     menuPosition: number
     customSearchUrl?: string
     noTabBar?: boolean
+    pipPosition?: number
+    pipSize?: number
+    pipMargin?: number
 }
 
 interface History {

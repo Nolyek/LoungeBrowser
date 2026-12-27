@@ -11,6 +11,7 @@ import { Update, checkForUpdate, installUpdate, repo } from '../lib/updates';
 import { CustomSearchUrlModal } from './CustomSearchUrlModal';
 import { SiGithub, SiKofi } from "react-icons/si";
 import { SocialButton } from './SocialButton';
+import { PipQAMSection } from './PipQAMSection';
 
 export const QAMContent: VFC = ({ }) => {
     const [isRunning, setIsRunning] = useState(status.running)
@@ -56,6 +57,7 @@ export const QAMContent: VFC = ({ }) => {
                     </ButtonItem>
                 </PanelSectionRow>}
             </PanelSection>
+            <PipQAMSection />
             {!settingsManager.settingsLoaded ?
                 (<PanelSection title='Loading Settings'>
                     <div style={{ display: 'flex', justifyContent: 'center' }}>

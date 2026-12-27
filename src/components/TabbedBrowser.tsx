@@ -15,6 +15,8 @@ interface TabbedBrowserProps {
 export const BrowserMountAnimationContext = createContext<{ done: boolean }>({ done: false })
 
 export let rerenderBrowser = () => { }
+/** Switches the open browser to a tab, for changes made from outside it such as Quick Access */
+export let showBrowserTab = (id: string) => { }
 
 export const TabbedBrowser: VFC<TabbedBrowserProps> = ({ tabManager }) => {
     const [update, setUpdate] = useState(false)
@@ -45,6 +47,7 @@ export const TabbedBrowser: VFC<TabbedBrowserProps> = ({ tabManager }) => {
 
     useEffect(() => {
         rerenderBrowser = () => setUpdate(state => !state)
+        showBrowserTab = (id: string) => setActiveTab(id)
         if (!settingsManager.settings.seenWarning) {
             showModal(<UsageWarningModal
                 closeModal={() => { }}
@@ -74,6 +77,7 @@ export const TabbedBrowser: VFC<TabbedBrowserProps> = ({ tabManager }) => {
         })()
 
         return () => {
+            showBrowserTab = () => { }
             if (tabManager.browserViewName === tabManager.headerStore?.GetCurrentBrowserAndBackstack().browser.name) {
                 tabManager.headerStore?.SetCurrentBrowserAndBackstack(null, false)
             }

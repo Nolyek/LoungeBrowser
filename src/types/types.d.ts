@@ -43,6 +43,9 @@ type BrowserView = {
     GoBack: () => void;
     GoForward: () => void;
     SetFocus: (focus: boolen) => void;
+    SetVisible: (visible: boolean) => void;
+    /** In the CSS pixels of Steam's main window */
+    SetBounds: (x: number, y: number, width: number, height: number) => void;
 }
 type GamepadBridge = {
     m_eGameInputSupportLevel: { Value: BrowserInputSupport };

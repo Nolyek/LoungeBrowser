@@ -7,6 +7,7 @@ import { SearchEngine, settingsManager } from "./SettingsManager"
 import { backendService } from "./BackendService"
 import { WSManager } from './WSManager'
 import { killBrowser } from '../lib/utils'
+import { pipManager } from './PipManager'
 
 const tmLogger = new Logger('Tab Manager');
 export class TabManager {
@@ -67,6 +68,7 @@ export class TabManager {
             return
         }
         const index = this.tabHandlers.findIndex(tabHandler => tabHandler.id === id)
+        if (pipManager.isFloating(id)) pipManager.stop()
         this.tabHandlers[index].closeBrowser()
         if (this.tabHandlers.length === 1) this.createTab()
         if (id === this.activeTab) {
@@ -172,6 +174,7 @@ export class TabManager {
     }
 
     closeAllTabs() {
+        pipManager.stop()
         for (let i = 0; i < this.tabHandlers.length; i++) {
             this.tabHandlers[i].closeBrowser()
         }

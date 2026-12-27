@@ -16,6 +16,8 @@ import { WSManager } from './classes/WSManager';
 import { error } from './lib/log';
 import { initApi, removeApi } from './classes/Api';
 import { registerForOnResumeFromSuspend } from './lib/SleepManager';
+import { PictureInPicture } from './components/PictureInPicture';
+import { pipManager } from './classes/PipManager';
 
 // The address bar patch gives up if Steam's header can't be found while the plugin loads, as when Decky reloads plugins
 // while its settings are open. Steam's header is there once the browser opens, so try again then.
@@ -23,6 +25,8 @@ const BrowserRoute = () => {
     useEffect(() => { if (searchBarState.patchFailed) patchSearchBar() }, [])
     return <TabbedBrowser tabManager={tabManager} />
 }
+
+const pipComponentName = 'WebBrowserPlusPictureInPicture'
 
 export default definePlugin((serverApi: ServerAPI) => {
     backendService.init(serverApi)
@@ -34,6 +38,7 @@ export default definePlugin((serverApi: ServerAPI) => {
     initApi();
 
     serverApi.routerHook.addRoute(routePath, () => <BrowserRoute />)
+    serverApi.routerHook.addGlobalComponent(pipComponentName, PictureInPicture)
     let unloaded = false
     ;(async () => {
         for (let t = 0; !unloaded && !getSPWindow() && t < 60000; t += 500) await sleep(500)
@@ -65,6 +70,8 @@ export default definePlugin((serverApi: ServerAPI) => {
         icon: <PluginIcon size='1em' />,
         onDismount() {
             serverApi.routerHook.removeRoute(routePath);
+            pipManager.stop()
+            serverApi.routerHook.removeGlobalComponent(pipComponentName)
             unloaded = true
             clearInterval(menuRetry)
             unregisterMenu()
