@@ -25,6 +25,15 @@ const isTextFieldFocused = async (tabId: string) => {
     }
 }
 
+/** Runs focus once the placeholder is on screen, a moment later and again a bit after, in case Steam's tab bar takes it back */
+const FocusWhenShown: VFC<{ focus: () => void }> = ({ focus }) => {
+    useEffect(() => {
+        const timers = [50, 300].map(ms => setTimeout(focus, ms))
+        return () => timers.forEach(clearTimeout)
+    }, [])
+    return null
+}
+
 interface BrowserTabProps {
     browser: any
     tabId: string
@@ -40,6 +49,8 @@ export const BrowserTab: VFC<BrowserTabProps> = (props: BrowserTabProps) => {
     const browserMountAnimation = useContext(BrowserMountAnimationContext)
     const floating = usePip().isFloating(tabId)
     const wasFloating = useRef(floating)
+    // True when the browser opened on this tab while it floated, as opposed to it starting to float while on screen
+    const floatingWhenOpened = useRef(floating).current
     // Every hook goes before the return below: React requires the same hooks on every render
     useEffect(() => {
         return () => clearNavNode()
@@ -65,6 +76,12 @@ export const BrowserTab: VFC<BrowserTabProps> = (props: BrowserTabProps) => {
             >
                 <div style={{ fontSize: '20px', fontWeight: 'bold' }}>Playing in picture in picture</div>
                 <div style={{ opacity: 0.7 }}>Press A to bring it back to this tab.</div>
+                {/* Steam focuses the tab bar when the browser opens, and a tab's page pulls focus in by itself, so the
+                    placeholder has to as well, or A does nothing until you press down. Not when the picture starts
+                    from Quick Access with the browser behind it, which would take focus away from Quick Access. */}
+                {floatingWhenOpened && <FocusWhenShown focus={() => {
+                    if (tabManager.activeTab === tabId) tabManager.getActiveTabHandler()?.focusPage()
+                }} />}
             </Focusable>
         )
         getNavNode(placeholder)
