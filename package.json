@@ -1,6 +1,6 @@
 {
     "name": "decky-webbrowser",
-    "version": "1.5.1",
+    "version": "1.6.0-rc.1",
     "description": "Lounge Browser, a web browser with picture in picture for Steam's Game Mode on the Steam Machine and Steam Deck",
     "scripts": {
         "build": "shx rm -rf dist && rollup -c",
