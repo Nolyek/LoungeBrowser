@@ -33,13 +33,13 @@ You need [Decky Loader](https://decky.xyz/).
 2. In Decky's settings, turn on **Developer mode**.
 3. On Decky's **Developer** tab, under **Install Plugin from URL**, enter:
    ```
-   https://github.com/Nolyek/DeckWebBrowser/releases/latest/download/WebBrowserPlus.zip
+   https://github.com/Nolyek/LoungeBrowser/releases/latest/download/WebBrowserPlus.zip
    ```
    and press **Install**.
 
 After that, updates show up as an **Update** button in the plugin's Quick Access panel. The plugin checks for a new version at most every six hours.
 
-Until version 1.6.0 the plugin was called Web Browser Plus. The zip, Decky and the plugin's folders still use that name (`WebBrowserPlus`), so updating from an earlier version works as usual.
+Until version 1.6.0 the plugin was called Web Browser Plus, and this repository was `Nolyek/DeckWebBrowser`. The zip, Decky and the plugin's folders still use the old plugin name (`WebBrowserPlus`), and GitHub sends the old repository address here, so earlier versions update as usual.
 
 ### Keeping your settings from the original
 
@@ -97,7 +97,7 @@ The trackpad or a mouse works as a pointer too. Steam's own pages, such as the S
 
 - **The browser or its menu entry doesn't appear:** restart Decky (or the Steam Machine). A missing menu entry usually comes back by itself within 30 seconds.
 - **Logs:** on the Steam Machine or Deck, `ls -t ~/homebrew/logs/WebBrowserPlus/`, or `journalctl -u plugin_loader -n 100`.
-- **Bugs and ideas:** open an issue on [this repository](https://github.com/Nolyek/DeckWebBrowser/issues), not on the original plugin's.
+- **Bugs and ideas:** open an issue on [this repository](https://github.com/Nolyek/LoungeBrowser/issues), not on the original plugin's.
 
 ## Credits
 
@@ -124,5 +124,7 @@ bash scripts/package.sh      # makes out/WebBrowserPlus.zip
 ```
 
 To release, change `version` in `package.json`, add the changes to `CHANGELOG.md`, commit, and push a matching tag, such as `git tag v1.5.1 && git push origin v1.5.1`. GitHub builds the plugin and attaches the zip to a new release. A tag with a hyphen, such as `v1.6.0-rc.1`, becomes a pre-release: the install link and the Update button skip it, and testers install it from `.../releases/download/v1.6.0-rc.1/WebBrowserPlus.zip`.
+
+Versions built before the repository was renamed look for updates under its old name, `Nolyek/DeckWebBrowser`, and reach this repository through GitHub's redirect. Never create a new repository with an old name: that ends the redirect, and those versions stop finding updates. The release workflow runs `scripts/check-update-path.sh` to check that they still find each release; add the current name to the list in that script before any future rename.
 
 Please don't send this fork's code to the original plugin or to Lexodeus's: because of the AI-written code, it could get their plugin turned away from Decky's store.

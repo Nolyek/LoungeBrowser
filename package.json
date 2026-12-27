@@ -9,7 +9,7 @@
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/jessebofill/DeckWebBrowser.git"
+        "url": "git+https://github.com/Nolyek/LoungeBrowser.git"
     },
     "keywords": [
         "decky",
@@ -24,9 +24,9 @@
     "author": "Jesse Bofill",
     "license": "GPL-3.0",
     "bugs": {
-        "url": "https://github.com/jessebofill/DeckWebBrowser/issues"
+        "url": "https://github.com/Nolyek/LoungeBrowser/issues"
     },
-    "homepage": "https://github.com/jessebofill/DeckWebBrowser#readme",
+    "homepage": "https://github.com/Nolyek/LoungeBrowser#readme",
     "devDependencies": {
         "@rollup/plugin-commonjs": "^21.1.0",
         "@rollup/plugin-json": "^4.1.0",

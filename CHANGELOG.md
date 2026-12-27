@@ -5,6 +5,7 @@
 ### Changed
 
 - Web Browser Plus is now called **Lounge Browser**. Decky and its folders keep the old name, `WebBrowserPlus`, so updating from 1.5.1 works as before and your settings stay where they are.
+- The GitHub repository is now [Nolyek/LoungeBrowser](https://github.com/Nolyek/LoungeBrowser). The old address still leads there, and earlier versions find updates through it.
 
 ### Added
 
