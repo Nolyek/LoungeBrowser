@@ -2,7 +2,7 @@
 // LICENSES/decky-pip-BSD-3-Clause.txt. Copyright (c) 2024, Hypothetical Plugin Developer. Original Copyright (c)
 // 2022-2024, Steam Deck Homebrew. Measuring the screen instead of assuming a Steam Deck, and the Quick Access width
 // fallback, follow Fofer's decky-steam-pip fork (https://github.com/Fofer/decky-steam-pip).
-import { getGamepadNavigationTrees } from "decky-frontend-lib"
+import { Router, getGamepadNavigationTrees } from "decky-frontend-lib"
 import { VFC, useEffect, useLayoutEffect, useState } from "react"
 import type BrowserTabHandler from "../classes/BrowserTabHandler"
 import { PipPosition, pipManager, usePip } from "../classes/PipManager"
@@ -24,8 +24,10 @@ const PICTURE_ASPECT = 16 / 9
 const EXPANDED_MARGIN = 30
 /** Steam's keyboard, as a share of the screen's height. It can't be measured. */
 const KEYBOARD_HEIGHT = 0.45
-/** On a Steam Machine, Quick Access reports the whole screen as its size, so use roughly what it covers */
+/** What Quick Access covers when its panel can't be measured */
 const QAM_WIDTH = 0.25
+/** A menu reaching further in than this is a misreading */
+const MAX_MENU_WIDTH = 0.5
 
 /** Steam's main window, in the same units as SetBounds, which Steam's own browser container gives it */
 const getScreen = () => {
@@ -36,27 +38,59 @@ const getScreen = () => {
     }
 }
 
-/** The window of one of Steam's menus, if it's showing. The keyboard's is only there while it's up. */
-const getVisibleWindow = (treeId: string, checkHidden = true): Window | null => {
+/** One of Steam's menus, if it's showing: its window, and its panel's place in that window */
+const getMenu = (treeId: string) => {
     try {
         const tree: any = getGamepadNavigationTrees().find((tree: any) => tree?.id === treeId)
-        const window = tree?.m_Root?.m_element?.ownerDocument?.defaultView
-        return window && !(checkHidden && window.document.hidden) ? window : null
+        const element = tree?.m_Root?.m_element
+        const window: Window | undefined = element?.ownerDocument?.defaultView
+        if (!window || window.document.hidden) return null
+        return { window, rect: element.getBoundingClientRect?.() as DOMRect | undefined }
     } catch {
         return null
     }
 }
 
+/**
+ * How far in from its edge of the screen a menu reaches, or undefined if that can't be told. On the Steam Deck each
+ * menu has a window about its own size. On a Steam Machine the window spans the screen and the panel sits inside it,
+ * so its own size says nothing, and the panel's place in it is measured instead.
+ */
+const menuReach = (menu: ReturnType<typeof getMenu>, edge: 'left' | 'right', screenWidth: number): number | undefined => {
+    if (!menu) return 0
+    const windowWidth = menu.window.innerWidth || menu.window.outerWidth
+    if (!windowWidth) return undefined
+    let reach: number | undefined
+    if (windowWidth < screenWidth * 0.6) reach = windowWidth
+    else if (menu.rect && menu.rect.width > 0) {
+        const scale = screenWidth / windowWidth
+        reach = (edge === 'right' ? windowWidth - menu.rect.left : menu.rect.right) * scale
+    }
+    return reach !== undefined && reach > 0 && reach <= screenWidth * MAX_MENU_WIDTH ? reach : undefined
+}
+
+/** Steam's own answer: the keyboard's navigation tree stays registered after it closes, so that can't tell */
+const isKeyboardShowing = () => {
+    try {
+        const store: any = Router.WindowStore
+        const windows: any[] = [store?.GamepadUIMainWindowInstance, ...(Array.isArray(store?.SteamUIWindows) ? store.SteamUIWindows : [])]
+        return windows.some(instance => {
+            const manager = instance?.VirtualKeyboardManager ?? instance?.m_VirtualKeyboardManager
+            const showing = manager?.IsShowingVirtualKeyboard
+            return !!(typeof showing === 'function' ? showing.call(manager) : showing?.Value)
+        })
+    } catch {
+        return false
+    }
+}
+
 /** How much of the left and right of the screen Steam's menu and Quick Access cover, and whether the keyboard is up */
 const getCovered = (screenWidth: number) => {
-    const menuWidth = getVisibleWindow('MainNavMenuContainer')?.outerWidth ?? 0
-    const qam = getVisibleWindow('QuickAccess-NA')
-    const qamWidth = !qam ? 0 : qam.outerWidth > 0 && qam.outerWidth < screenWidth * 0.6 ? qam.outerWidth : screenWidth * QAM_WIDTH
+    const qam = getMenu('QuickAccess-NA')
     return {
-        // A menu that reports most of the screen is measuring its whole window, not what it shows
-        left: menuWidth < screenWidth * 0.6 ? menuWidth : 0,
-        right: qamWidth,
-        keyboard: !!getVisibleWindow('virtual keyboard', false),
+        left: menuReach(getMenu('MainNavMenuContainer'), 'left', screenWidth) ?? 0,
+        right: menuReach(qam, 'right', screenWidth) ?? (qam ? screenWidth * QAM_WIDTH : 0),
+        keyboard: isKeyboardShowing(),
     }
 }
 
