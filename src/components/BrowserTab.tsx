@@ -40,11 +40,11 @@ export const BrowserTab: VFC<BrowserTabProps> = (props: BrowserTabProps) => {
     const browserMountAnimation = useContext(BrowserMountAnimationContext)
     const floating = usePip().isFloating(tabId)
     const wasFloating = useRef(floating)
-    if (!browserMountAnimation.done) return <></>;
-
+    // Every hook goes before the return below: React requires the same hooks on every render
     useEffect(() => {
         return () => clearNavNode()
     }, [])
+    if (!browserMountAnimation.done) return <></>;
 
     // The page and the placeholder are different elements to focus
     if (wasFloating.current !== floating) {
