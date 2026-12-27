@@ -43,7 +43,7 @@ After that, the plugin tells you about new versions the way Decky does for its s
 - a badge on the plugin's icon in Quick Access, and an **Update** button in Decky's plugin list (Decky's **Update all** includes it)
 - an **Update** button at the top of the plugin's own Quick Access panel
 
-After an update installs, the plugin reloads Steam's interface once, a few seconds after a notification, so the new version starts clean instead of on top of what the old one left behind. Only the interface reloads, not Steam itself. If a game is running, it waits until you quit.
+After an update installs, the plugin restarts Steam once, a few seconds after a notification, so the new version starts clean instead of on top of what the old one left behind. If a game is running, it waits until you quit.
 
 It checks a minute after Steam starts, then at most every six hours. Decky's **Notifications > Plugin updates** setting turns the notification off, and freezing the plugin in Decky's plugin list hides its updates there.
 
@@ -114,6 +114,7 @@ The trackpad or a mouse works as a pointer too. Steam's own pages, such as the S
 - **[Lexodeus](https://github.com/Lexodeus/DeckWebBrowser)** made the fixes for the new Steam client that this fork started from (1.4.3-4).
 - **GeorgeElRaed** fixed the blank first-run warning and QR code windows ([pull request #44](https://github.com/jessebofill/DeckWebBrowser/pull/44)).
 - **Necrosiak** wrote the shared Steam menu module from [Steamcord](https://github.com/Necrosiak/Steamcord).
+- **JDLKMR**'s fork, [Decky-Picture-in-Picture](https://github.com/JDLKMR/Decky-Picture-in-Picture), showed how to find Steam's composition and keyboard on the new client.
 - **Ross Squires** made [decky-pip](https://github.com/rossimo/decky-pip), the picture-in-picture plugin that this fork's picture in picture is based on. It's no longer maintained. **Fofer**'s fork, [decky-steam-pip](https://github.com/Fofer/decky-steam-pip), showed how to size the picture on a Steam Machine.
 
 ## License
