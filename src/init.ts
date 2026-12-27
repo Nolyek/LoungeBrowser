@@ -1,7 +1,7 @@
 import { Router, getReactRoot } from "decky-frontend-lib";
 // import { name } from '../plugin.json'
 
-export const pluginName = 'Web Browser Plus'
+export const pluginName = 'Lounge Browser'
 export const routePath = '/webbrowser'
 export const defaultUrl = 'https://store.steampowered.com'
 

@@ -2,6 +2,10 @@
 
 ## 1.6.0 (not released yet)
 
+### Changed
+
+- Web Browser Plus is now called **Lounge Browser**. Decky and its folders keep the old name, `WebBrowserPlus`, so updating from 1.5.1 works as before and your settings stay where they are.
+
 ### Added
 
 - **Picture in picture.** Choose **Picture in Picture** in the Options menu (Start), or **Float Current Tab** in Quick Access, and the tab floats in a small window over everything else, games included. The video keeps playing without reloading. Quick Access sets where it sits, its size and its distance from the edge, expands it to almost the whole screen, and plays or pauses it. The picture moves out of the way of Steam's menu, Quick Access and the keyboard. **Back to Tab**, or A on the tab in the browser, puts it back. Based on Ross Squires's decky-pip, which is no longer maintained, with Fofer's fix for Steam Machine screens.

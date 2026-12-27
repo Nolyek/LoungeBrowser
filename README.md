@@ -1,14 +1,14 @@
-<h1 align="center">Web Browser Plus</h1>
+<h1 align="center">Lounge Browser</h1>
 
 <div align="center">A tabbed web browser for Steam's Game Mode, with picture in picture, made for the Steam Machine and Steam Controller and still at home on the Steam Deck.</div>
 <br>
 
-Web Browser Plus is a [Decky Loader](https://decky.xyz/) plugin. It opens a full browser inside Steam, with tabs, an address bar, favorites and controller shortcuts, so you can look up a guide, watch a video or check a site without leaving Game Mode. Any tab can float over your game in a picture-in-picture window.
+Lounge Browser is a [Decky Loader](https://decky.xyz/) plugin. It opens a full browser inside Steam, with tabs, an address bar, favorites and controller shortcuts, so you can look up a guide, watch a video or check a site without leaving Game Mode. Any tab can float over your game in a picture-in-picture window.
 
 It started as a fork of Jesse Bofill's [Web Browser](https://github.com/jessebofill/DeckWebBrowser) plugin. That plugin stopped working on the new Steam client. This fork keeps it working there and adds features of its own.
 
 > **Before you install**
-> - **Most of this fork's changes were written with AI help.** Decky's plugin store doesn't accept AI-written code, so Web Browser Plus isn't in the store: you install it from a link (see [Installing](#installing)).
+> - **Most of this fork's changes were written with AI help.** Decky's plugin store doesn't accept AI-written code, so Lounge Browser isn't in the store: you install it from a link (see [Installing](#installing)).
 > - It can't run alongside the original Web Browser plugin. Uninstall that one first.
 > - The browser is Steam's built-in Chromium (CEF), which is often behind on security fixes. Be careful on sites you don't trust.
 
@@ -39,9 +39,11 @@ You need [Decky Loader](https://decky.xyz/).
 
 After that, updates show up as an **Update** button in the plugin's Quick Access panel. The plugin checks for a new version at most every six hours.
 
+Until version 1.6.0 the plugin was called Web Browser Plus. The zip, Decky and the plugin's folders still use that name (`WebBrowserPlus`), so updating from an earlier version works as usual.
+
 ### Keeping your settings from the original
 
-Your home page, default tabs and favorites from the original plugin can come along. Run this in Desktop Mode (or over SSH) **before** you open Web Browser Plus for the first time:
+Your home page, default tabs and favorites from the original plugin can come along. Run this in Desktop Mode (or over SSH) **before** you open Lounge Browser for the first time:
 
 ```bash
 sudo cp -aT ~/homebrew/settings/DeckWebBrowser ~/homebrew/settings/WebBrowserPlus
@@ -107,7 +109,7 @@ The trackpad or a mouse works as a pointer too. Steam's own pages, such as the S
 
 ## License
 
-Web Browser Plus is licensed under GPL-3.0, like the original: see [LICENSE](LICENSE).
+Lounge Browser is licensed under GPL-3.0, like the original: see [LICENSE](LICENSE).
 
 The shared Steam menu module (`src/steamMenu.tsx`) comes from Steamcord and is under the BSD-3-Clause license: see [LICENSES/Steamcord-BSD-3-Clause.txt](LICENSES/Steamcord-BSD-3-Clause.txt).
 

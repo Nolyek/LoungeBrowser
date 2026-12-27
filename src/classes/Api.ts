@@ -7,7 +7,7 @@ export class PluginApi {
         try {
             openUrl(url, true, autoKill);
         } catch (e: any) {
-            throw new Error(`Encountered error trying to open in Web Browser plugin${e?.message ? ': ' + e.message : ''}`)
+            throw new Error(`Encountered error trying to open in Lounge Browser${e?.message ? ': ' + e.message : ''}`)
         }
     }
 }

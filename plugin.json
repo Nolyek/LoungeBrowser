@@ -8,6 +8,6 @@
       "web",
       "internet"
     ],
-    "description": "A fork of Jesse Bofill's Web Browser with tabs, favorites, a search/url bar, picture in picture and controller fixes for the new Steam client."
+    "description": "Lounge Browser: a web browser for Steam's Game Mode, with tabs, favorites, an address bar, picture in picture and controller support on the new Steam client. Based on Jesse Bofill's Web Browser."
   }
 }
