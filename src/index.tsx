@@ -20,11 +20,17 @@ import { PictureInPicture } from './components/PictureInPicture';
 import { pipManager } from './classes/PipManager';
 import { registerDeckyUpdates } from './lib/deckyUpdates';
 import { reloadAfterUpdate } from './lib/reloadAfterUpdate';
+import { floatOnLeave, returnFloatingTab } from './lib/utils';
 
 // The address bar patch gives up if Steam's header can't be found while the plugin loads, as when Decky reloads plugins
 // while its settings are open. Steam's header is there once the browser opens, so try again then.
+// Opening the browser also brings a floating tab back into it, and leaving it can float the current one
 const BrowserRoute = () => {
-    useEffect(() => { if (searchBarState.patchFailed) patchSearchBar() }, [])
+    useEffect(() => {
+        if (searchBarState.patchFailed) patchSearchBar()
+        returnFloatingTab()
+        return () => { floatOnLeave() }
+    }, [])
     return <TabbedBrowser tabManager={tabManager} />
 }
 

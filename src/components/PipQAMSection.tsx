@@ -30,24 +30,35 @@ const marginLabels = [
     { notchIndex: 2, label: 'L', value: PIP_MARGINS[2] },
 ]
 
+const FloatOnLeaveToggle: VFC<{ on: boolean }> = ({ on }) => (
+    <PanelSectionRow>
+        <ToggleField
+            label='Float When Leaving Browser'
+            description='Leaving the browser floats the tab you were on. Opening the browser puts it back.'
+            checked={on}
+            onChange={checked => pipManager.setFloatOnLeave(checked)}
+        />
+    </PanelSectionRow>
+)
+
 export const PipQAMSection: VFC = () => {
     const pip = usePip()
     const handler = pip.handler
 
     if (!handler) {
-        if (!status.running) return null
         return (
             <PanelSection title='Picture in Picture'>
-                <PanelSectionRow>
+                {status.running && <PanelSectionRow>
                     <ButtonItem
                         layout='below'
                         disabled={tabManager.tabHandlers.length === 0}
                         description='Floats the current tab over everything else, so you can watch it while you play.'
-                        onClick={() => startPip(false)}
+                        onClick={() => startPip()}
                     >
                         Float Current Tab
                     </ButtonItem>
-                </PanelSectionRow>
+                </PanelSectionRow>}
+                <FloatOnLeaveToggle on={pip.floatOnLeave} />
             </PanelSection>
         )
     }
@@ -125,6 +136,7 @@ export const PipQAMSection: VFC = () => {
                     Stop Picture in Picture
                 </ButtonItem>
             </PanelSectionRow>
+            <FloatOnLeaveToggle on={pip.floatOnLeave} />
         </PanelSection>
     )
 }

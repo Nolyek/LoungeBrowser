@@ -39,6 +39,15 @@ class PipManager {
         return settingsManager.settings.pipMargin ?? PIP_MARGINS[1]
     }
 
+    get floatOnLeave(): boolean {
+        return !!settingsManager.settings.pipOnLeave
+    }
+
+    setFloatOnLeave(on: boolean) {
+        settingsManager.setSetting('pipOnLeave', on)
+        this.notify()
+    }
+
     isFloating(tabId: string) {
         return !!this.handler && this.handler.id === tabId
     }

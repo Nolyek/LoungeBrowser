@@ -41,6 +41,25 @@ export const startPip = (leaveBrowser = true) => {
     if (leaveBrowser && window.location.pathname === '/routes' + routePath) Navigation.NavigateBack();
 };
 
+/** When the browser opens, a floating tab goes back into it, so you land on its page */
+export const returnFloatingTab = () => {
+    const handler = pipManager.handler;
+    if (!handler) return;
+    pipManager.stop();
+    if (tabManager.getTabIndexById(handler.id) < 0) return;
+    tabManager.setActiveTabById(handler.id);
+    showBrowserTab(handler.id);
+};
+
+/** With Float When Leaving Browser on, leaving the browser floats the tab you were on */
+export const floatOnLeave = async () => {
+    if (!pipManager.floatOnLeave || !status.running) return;
+    // Kill Browser leaves the browser too, and stops it just after
+    await sleep(300);
+    if (!status.running || window.location.pathname === '/routes' + routePath) return;
+    pipManager.start(tabManager.getActiveTabHandler());
+};
+
 /** Puts the floating tab back in the browser, and opens the browser on it unless stayHere is set. */
 export const endPip = (stayHere = false) => {
     const handler = pipManager.handler;

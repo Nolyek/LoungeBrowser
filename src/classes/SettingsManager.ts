@@ -26,6 +26,8 @@ interface Settings {
     pipPosition?: number
     pipSize?: number
     pipMargin?: number
+    /** Float the current tab when leaving the browser */
+    pipOnLeave?: boolean
     /** The newest version a toast has announced, so each is announced once */
     announcedUpdate?: string
     /** The version that last loaded, to notice an update */
