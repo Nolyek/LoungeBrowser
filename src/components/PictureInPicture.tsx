@@ -10,6 +10,7 @@ import { getSPWindow } from "../init"
 import { backendService } from "../classes/BackendService"
 import { UIComposition, useUIComposition } from "../lib/uiComposition"
 import { isGameInFront } from "../lib/steamRoute"
+import { applyFloatingMedia, restoreFloatingMedia } from "../lib/media"
 
 interface Rect {
     x: number
@@ -281,12 +282,35 @@ const usePageCorners = (handler: BrowserTabHandler, radius: number, viewWidth: n
     }, [])
 }
 
+/**
+ * Fills the picture with the video, mutes it and sets its volume as the picture's settings ask, while mounted, and
+ * puts the page back as it was after. Checked as often as the corners, since pages navigate and load new videos.
+ */
+const useFloatingMedia = (handler: BrowserTabHandler) => {
+    useEffect(() => {
+        const apply = () => {
+            if (!handler.hasTarget) return
+            applyFloatingMedia(handler.id, { fill: pipManager.fillVideo, mute: pipManager.muteFloating, volume: pipManager.volume / 100 })
+        }
+        apply()
+        const timer = setInterval(apply, CORNERS_REFRESH_MS)
+        // Settings changed in Quick Access take effect right away
+        const unsubscribe = pipManager.subscribe(apply)
+        return () => {
+            clearInterval(timer)
+            unsubscribe()
+            restoreFloatingMedia(handler.id)
+        }
+    }, [])
+}
+
 const FloatingTab: VFC<{ handler: BrowserTabHandler }> = ({ handler }) => {
     const gameInFront = useGameInFront()
     const bounds = usePictureBounds()
     const { radius, innerRadius, shadow, view: { x, y, width, height } } = getFrame(bounds)
     const view = handler.browser.m_browserView
     usePageCorners(handler, innerRadius, width)
+    useFloatingMedia(handler)
 
     useLayoutEffect(() => {
         try {

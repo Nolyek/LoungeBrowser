@@ -2,7 +2,7 @@ import { ButtonItem, PanelSection, PanelSectionRow, SliderField, ToggleField } f
 import { VFC } from "react"
 import { PIP_MARGINS, PIP_SIZES, PipPosition, pipManager, pipPositionNames, usePip } from "../classes/PipManager"
 import { openBrowser, setPictureEnabled } from "../lib/utils"
-import { toggleFullscreen, toggleMute, togglePlayback } from "../lib/media"
+import { SEEK_SECONDS, seek, toggleFullscreen, toggleMute, togglePlayback } from "../lib/media"
 
 const sizeLabels = [
     { notchIndex: 0, label: 'S', value: PIP_SIZES[0] },
@@ -45,6 +45,16 @@ export const PipQAMSection: VFC = () => {
                     </ButtonItem>
                 </PanelSectionRow>
                 <PanelSectionRow>
+                    <ButtonItem layout='below' disabled={!handler.hasTarget} onClick={() => seek(handler.id, -SEEK_SECONDS)}>
+                        Back {SEEK_SECONDS} Seconds
+                    </ButtonItem>
+                </PanelSectionRow>
+                <PanelSectionRow>
+                    <ButtonItem layout='below' disabled={!handler.hasTarget} onClick={() => seek(handler.id, SEEK_SECONDS)}>
+                        Forward {SEEK_SECONDS} Seconds
+                    </ButtonItem>
+                </PanelSectionRow>
+                <PanelSectionRow>
                     <ButtonItem layout='below' disabled={!handler.hasTarget} onClick={() => toggleMute(handler.id)}>
                         Mute / Unmute
                     </ButtonItem>
@@ -64,6 +74,37 @@ export const PipQAMSection: VFC = () => {
                         label='Expand'
                         checked={pip.expanded}
                         onChange={checked => pipManager.setExpanded(checked)}
+                    />
+                </PanelSectionRow>
+            </>}
+            {pip.enabled && <>
+                <PanelSectionRow>
+                    <SliderField
+                        label='Volume'
+                        description="Of the page's own volume, to keep it under your game's."
+                        value={pip.volume}
+                        min={0}
+                        max={100}
+                        step={5}
+                        showValue={true}
+                        valueSuffix='%'
+                        onChange={volume => pipManager.setVolume(volume)}
+                    />
+                </PanelSectionRow>
+                <PanelSectionRow>
+                    <ToggleField
+                        label='Mute Floating Tabs'
+                        description='A tab is muted while it floats, and gets its sound back in the browser.'
+                        checked={pip.muteFloating}
+                        onChange={checked => pipManager.setMuteFloating(checked)}
+                    />
+                </PanelSectionRow>
+                <PanelSectionRow>
+                    <ToggleField
+                        label='Fill Picture With Video'
+                        description='A floating tab shows only its video, and the whole page again in the browser.'
+                        checked={pip.fillVideo}
+                        onChange={checked => pipManager.setFillVideo(checked)}
                     />
                 </PanelSectionRow>
             </>}

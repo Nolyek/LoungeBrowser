@@ -7,6 +7,8 @@ import { browserClasses } from '../lib/staticClasses';
 import { backendService } from '../classes/BackendService';
 import { usePip } from '../classes/PipManager';
 import { returnFloatingTab } from '../lib/utils';
+import { SEEK_SECONDS, checkFullscreen, exitFullscreen, seek, useFullscreen } from '../lib/media';
+import { pipManager } from '../classes/PipManager';
 
 // Runs inside the page, so it can't use anything from outside its own body
 const pageHasTextFieldFocused = () => {
@@ -25,6 +27,8 @@ const isTextFieldFocused = async (tabId: string) => {
     }
 }
 
+const FULLSCREEN_CHECK_MS = 1000
+
 interface BrowserTabProps {
     browser: any
     tabId: string
@@ -41,8 +45,17 @@ export const BrowserTab: VFC<BrowserTabProps> = (props: BrowserTabProps) => {
     const floating = usePip().isFloating(tabId)
     const wasFloating = useRef(floating)
     // Every hook goes before the return below: React requires the same hooks on every render
+    const fullscreen = useFullscreen(tabId)
     useEffect(() => {
         return () => clearNavNode()
+    }, [])
+    // Sites go in and out of fullscreen by themselves too (their own buttons, a video ending), so the tab on screen
+    // checks its page, for B and the D-pad to know
+    useEffect(() => {
+        const timer = setInterval(() => {
+            if (tabManager.activeTab === tabId && !pipManager.isFloating(tabId) && browser.m_browserView) checkFullscreen(tabId)
+        }, FULLSCREEN_CHECK_MS)
+        return () => clearInterval(timer)
     }, [])
     if (!browserMountAnimation.done) return <></>;
 
@@ -98,6 +111,11 @@ export const BrowserTab: VFC<BrowserTabProps> = (props: BrowserTabProps) => {
             }}
 
             onGamepadDirection={(evt: GamepadEvent) => {
+                // With a video fullscreen, left and right skip through it
+                if (fullscreen && (evt.detail.button === GamepadButton.DIR_LEFT || evt.detail.button === GamepadButton.DIR_RIGHT)) {
+                    seek(tabId, evt.detail.button === GamepadButton.DIR_LEFT ? -SEEK_SECONDS : SEEK_SECONDS)
+                    return
+                }
                 if (browser.m_gamepadBridge.GetGameInputSupportLevel().Value !== BrowserInputSupport.Full) {
                     switch (evt.detail.button) {
                         case GamepadButton.DIR_UP:
@@ -123,6 +141,8 @@ export const BrowserTab: VFC<BrowserTabProps> = (props: BrowserTabProps) => {
                 }
             }}
             {...focusableActionProps}
+            // With a video fullscreen, B leaves fullscreen before it leaves the page
+            {...(fullscreen ? { onCancelButton: () => exitFullscreen(tabId), onCancelActionDescription: 'Exit Fullscreen' } : {})}
         >
             <BrowserContainer
                 browser={browser}

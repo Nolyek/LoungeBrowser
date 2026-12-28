@@ -50,6 +50,30 @@ class PipManager {
         this.notify()
     }
 
+    get fillVideo(): boolean {
+        return !!settingsManager.settings.pipFillVideo
+    }
+    get muteFloating(): boolean {
+        return !!settingsManager.settings.pipMuted
+    }
+    /** As a percentage of the page's own volume */
+    get volume(): number {
+        return settingsManager.settings.pipVolume ?? 100
+    }
+
+    setFillVideo(on: boolean) {
+        settingsManager.setSetting('pipFillVideo', on)
+        this.notify()
+    }
+    setMuteFloating(on: boolean) {
+        settingsManager.setSetting('pipMuted', on)
+        this.notify()
+    }
+    setVolume(volume: number) {
+        settingsManager.setSetting('pipVolume', volume)
+        this.notify()
+    }
+
     isFloating(tabId: string) {
         return !!this.handler && this.handler.id === tabId
     }

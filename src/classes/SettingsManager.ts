@@ -28,6 +28,12 @@ interface Settings {
     pipMargin?: number
     /** Float the current tab when leaving the browser */
     pipOnLeave?: boolean
+    /** Floating tabs fill the picture with their video */
+    pipFillVideo?: boolean
+    /** Floating tabs are muted */
+    pipMuted?: boolean
+    /** A floating tab's volume, as a percentage of its own */
+    pipVolume?: number
     /** The newest version a toast has announced, so each is announced once */
     announcedUpdate?: string
     /** The version that last loaded, to notice an update */
