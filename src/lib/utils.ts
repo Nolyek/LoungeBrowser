@@ -6,6 +6,7 @@ import { GamepadUIAudio, SFXPath } from './GamepadUIAudio';
 import { OnCancelType } from '../classes/BrowserTabHandler';
 import { pipManager } from '../classes/PipManager';
 import { showBrowserTab } from '../components/TabbedBrowser';
+import { isOnBrowserRoute } from './steamRoute';
 
 
 export const killBrowser = async (onClose?: () => void) => {
@@ -56,8 +57,28 @@ export const floatOnLeave = async () => {
     if (!pipManager.floatOnLeave || !status.running) return;
     // Kill Browser leaves the browser too, and stops it just after
     await sleep(300);
-    if (!status.running || window.location.pathname === '/routes' + routePath) return;
+    if (!status.running || isOnBrowserRoute()) return;
     pipManager.start(tabManager.getActiveTabHandler());
+};
+
+/** How often Steam's page is checked for coming to or leaving the browser */
+const ROUTE_CHECK_MS = 200;
+
+/**
+ * Brings a floating tab back whenever the browser comes on screen, and floats the current tab when it goes (with Float
+ * When Leaving Browser on). This follows Steam's page rather than the browser's page mounting, which doesn't happen
+ * every way back to the browser. Returns a function that stops it.
+ */
+export const watchBrowserRoute = () => {
+    let wasOnBrowser = isOnBrowserRoute();
+    const timer = setInterval(() => {
+        const onBrowser = isOnBrowserRoute();
+        if (onBrowser === wasOnBrowser) return;
+        wasOnBrowser = onBrowser;
+        if (onBrowser) returnFloatingTab();
+        else floatOnLeave();
+    }, ROUTE_CHECK_MS);
+    return () => clearInterval(timer);
 };
 
 /** Puts the floating tab back in the browser, and opens the browser on it unless stayHere is set. */

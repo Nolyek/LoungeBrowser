@@ -20,16 +20,15 @@ import { PictureInPicture } from './components/PictureInPicture';
 import { pipManager } from './classes/PipManager';
 import { registerDeckyUpdates } from './lib/deckyUpdates';
 import { restartAfterUpdate } from './lib/restartAfterUpdate';
-import { floatOnLeave, returnFloatingTab } from './lib/utils';
+import { returnFloatingTab, watchBrowserRoute } from './lib/utils';
 
 // The address bar patch gives up if Steam's header can't be found while the plugin loads, as when Decky reloads plugins
 // while its settings are open. Steam's header is there once the browser opens, so try again then.
-// Opening the browser also brings a floating tab back into it, and leaving it can float the current one
+// Opening the browser also brings a floating tab back into it right away (watchBrowserRoute does too, a moment later)
 const BrowserRoute = () => {
     useEffect(() => {
         if (searchBarState.patchFailed) patchSearchBar()
         returnFloatingTab()
-        return () => { floatOnLeave() }
     }, [])
     return <TabbedBrowser tabManager={tabManager} />
 }
@@ -71,6 +70,7 @@ export default definePlugin((serverApi: ServerAPI) => {
     patchSearchBar()
     const unregisterDeckyUpdates = registerDeckyUpdates(serverApi.toaster)
     const cancelRestart = restartAfterUpdate(serverApi.toaster)
+    const stopWatchingRoute = watchBrowserRoute()
     const unregisterOnResume = registerForOnResumeFromSuspend(patchSearchBar).unregister
     const unregisterForAppLifetime = SteamClient.GameSessions.RegisterForAppLifetimeNotifications(patchSearchBar).unregister
     const unregisterForAppOvelay = SteamClient.Overlay.RegisterForOverlayActivated(() => { if (searchBarState.useFallbackSearch) patchSearchBar() }).unregister;
@@ -88,6 +88,7 @@ export default definePlugin((serverApi: ServerAPI) => {
             unpatchSearchBar()
             unregisterDeckyUpdates()
             cancelRestart()
+            stopWatchingRoute()
             unregisterOnResume()
             unregisterForAppLifetime()
             unregisterForAppOvelay()

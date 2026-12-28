@@ -8,6 +8,7 @@ import type BrowserTabHandler from "../classes/BrowserTabHandler"
 import { PipPosition, pipManager, usePip } from "../classes/PipManager"
 import { getSPWindow } from "../init"
 import { UIComposition, useUIComposition } from "../lib/uiComposition"
+import { isGameInFront } from "../lib/steamRoute"
 
 interface Rect {
     x: number
@@ -164,8 +165,29 @@ const usePictureBounds = (): Rect => {
     return bounds
 }
 
-const FloatingTab: VFC<{ handler: BrowserTabHandler }> = ({ handler }) => {
+/** Keeps Steam's interface drawn over the game, where the picture is, while mounted */
+const KeepOverGame: VFC = () => {
     useUIComposition(UIComposition.Notification)
+    return null
+}
+
+const GAME_CHECK_MS = 200
+
+/**
+ * Only while the game is in front. Elsewhere Steam's interface covers the game already, and on a page Steam doesn't
+ * know, such as the browser's, the request would hold it at the level that leaves the controls with the game.
+ */
+const useGameInFront = () => {
+    const [inFront, setInFront] = useState(isGameInFront)
+    useEffect(() => {
+        const timer = setInterval(() => setInFront(isGameInFront()), GAME_CHECK_MS)
+        return () => clearInterval(timer)
+    }, [])
+    return inFront
+}
+
+const FloatingTab: VFC<{ handler: BrowserTabHandler }> = ({ handler }) => {
+    const gameInFront = useGameInFront()
     const { x, y, width, height } = usePictureBounds()
     const view = handler.browser.m_browserView
 
@@ -196,7 +218,7 @@ const FloatingTab: VFC<{ handler: BrowserTabHandler }> = ({ handler }) => {
         }
     }, [])
 
-    return null
+    return gameInFront ? <KeepOverGame /> : null
 }
 
 /** Mounted for the whole time the plugin runs, so the picture stays up wherever you go in Steam */
