@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { sleep } from 'decky-frontend-lib'
 import { backendService } from '../classes/BackendService'
 
 // These run inside the page, so each can't use anything from outside its own body.
@@ -17,15 +18,13 @@ const pageTogglePlayback = () => {
 }
 
 /**
- * Leaves fullscreen, or makes the page's main video fill the tab: the playing one first, then the largest. The video's
- * player goes fullscreen rather than the bare video when it's about the same size, so the site's controls and subtitles come
- * along. A page with no video of its own fills the tab with its largest embedded frame, such as a YouTube embed.
+ * For sites that don't take the F key: makes the page's main video fill the tab, the playing one first, then the
+ * largest. The video's player goes fullscreen rather than the bare video when it's about the same size, so the site's
+ * controls and subtitles come along. A page with no video of its own uses its largest embedded frame, such as a
+ * YouTube embed.
  */
-const pageToggleFullscreen = () => {
-    if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => { })
-        return 'exited'
-    }
+const pageForceFullscreen = () => {
+    if (document.fullscreenElement) return 'entered'
     const area = (el: Element) => {
         const r = el.getBoundingClientRect()
         return r.width > 0 && r.height > 0 ? r.width * r.height : 0
@@ -95,8 +94,6 @@ const pageExitFullscreen = () => {
 }
 
 interface FloatingMedia {
-    /** Fill the picture with the video */
-    fill: boolean
     /** Keep it muted */
     mute: boolean
     /** Its volume, as a share of what the page had */
@@ -105,10 +102,10 @@ interface FloatingMedia {
 
 /**
  * Keeps a floating page as the picture's settings ask, and undoes only what it did itself: called with nothing set,
- * as when the tab goes back to the browser, it puts the page back as it was. Each thing is done once per page, so a
- * new page gets it, and changing it by hand in the picture (with Mute / Unmute or Fullscreen Video) sticks.
+ * as when the tab goes back to the browser, it puts the page back as it was. Muting is done once per page, so a new
+ * page gets it, and unmuting by hand in the picture sticks.
  */
-const pageFloatingMedia = ({ fill, mute, volume }: FloatingMedia) => {
+const pageFloatingMedia = ({ mute, volume }: FloatingMedia) => {
     const w = window as any
     const media: HTMLMediaElement[] = Array.from(document.querySelectorAll('video, audio'))
     document.querySelectorAll('iframe').forEach(frame => {
@@ -136,29 +133,40 @@ const pageFloatingMedia = ({ fill, mute, volume }: FloatingMedia) => {
         media.forEach(m => { m.muted = false })
         delete w.__loungeBrowserMuted
     }
-
-    if (fill && !w.__loungeBrowserFilled && !document.fullscreenElement) {
-        const videos = Array.from(document.querySelectorAll('video'))
-            .map(video => ({ video, area: video.getBoundingClientRect().width * video.getBoundingClientRect().height }))
-            .filter(v => v.area > 0)
-            .sort((a, b) => Number(!b.video.paused) - Number(!a.video.paused) || b.area - a.area)
-        const video = videos[0]?.video
-        if (video) {
-            const own = video.getBoundingClientRect()
-            let target: Element = video
-            const near = (a: number, b: number) => Math.abs(a - b) <= Math.max(6, b * 0.03)
-            for (let el = video.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
-                const r = el.getBoundingClientRect()
-                if (r.width > own.width && !near(r.width, own.width) || r.height > own.height && !near(r.height, own.height)) break
-                if (near(r.width, own.width) && near(r.height, own.height)) target = el
-            }
-            target.requestFullscreen?.().then(() => { w.__loungeBrowserFilled = true }).catch(() => { })
-        }
-    } else if (!fill && w.__loungeBrowserFilled) {
-        delete w.__loungeBrowserFilled
-        if (document.fullscreenElement) document.exitFullscreen().catch(() => { })
-    }
     return 'ok'
+}
+
+/** Whether F can go to the page: 'fullscreen' already, 'video' to fill, or 'none' with nothing to fill */
+const pageFullscreenState = () => {
+    if (document.fullscreenElement) return 'fullscreen'
+    const shown = (el: Element) => el.getBoundingClientRect().width * el.getBoundingClientRect().height > 0
+    return Array.from(document.querySelectorAll('video, iframe')).some(shown) ? 'video' : 'none'
+}
+
+/** Notes that the picture made the video fullscreen, so it's undone when the picture shrinks or goes back */
+const pageMarkFilled = () => {
+    (window as any).__loungeBrowserFilled = true
+    return 'ok'
+}
+
+/** Leaves fullscreen only if the picture made it so */
+const pageUnfill = () => {
+    const w = window as any
+    if (!w.__loungeBrowserFilled) return 'no'
+    delete w.__loungeBrowserFilled
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => { })
+    return 'exited'
+}
+
+/** For the remote's buttons: whether something plays, whether it's all muted, whether it's fullscreen */
+const pageMediaState = () => {
+    const media: HTMLMediaElement[] = Array.from(document.querySelectorAll('video, audio'))
+    return JSON.stringify({
+        playing: media.some(m => !m.paused),
+        muted: media.length > 0 && media.every(m => m.muted),
+        fullscreen: !!document.fullscreenElement,
+        hasMedia: media.length > 0,
+    })
 }
 
 const run = async (tabId: string, fn: (...args: any[]) => string, ...args: any[]): Promise<string | undefined> => {
@@ -205,17 +213,65 @@ export const togglePlayback = (tabId: string) => run(tabId, pageTogglePlayback)
 export const toggleMute = (tabId: string) => run(tabId, pageToggleMute)
 export const seek = (tabId: string, seconds: number) => run(tabId, pageSeek, seconds)
 
-export const toggleFullscreen = async (tabId: string) => {
-    const result = await run(tabId, pageToggleFullscreen)
-    if (result === 'entered') setFullscreen(tabId, true)
-    else if (result === 'exited') setFullscreen(tabId, false)
-    return result
+/** How long a site gets to go fullscreen after F before the plugin does it itself */
+const F_KEY_WAIT_MS = 700
+
+/**
+ * Makes the page's video fullscreen the way the site would: presses F, which most players take, so the site lays out
+ * its player for fullscreen itself and keeps it right when the tab or picture changes size. A site that doesn't take F
+ * gets its video made fullscreen directly. With mark, it's undone when the picture shrinks or goes back to the browser.
+ */
+export const enterFullscreen = async (tabId: string, mark = false) => {
+    const state = await run(tabId, pageFullscreenState)
+    if (state === 'none' || state === undefined) return state
+    if (state === 'video') {
+        await backendService.sendKey(tabId, 'f').catch(() => { })
+        await sleep(F_KEY_WAIT_MS)
+        if (await run(tabId, pageIsFullscreen) !== 'yes') await run(tabId, pageForceFullscreen)
+        await sleep(100)
+    }
+    const on = await run(tabId, pageIsFullscreen) === 'yes'
+    setFullscreen(tabId, on)
+    // A video that was fullscreen already is the user's, and stays that way
+    if (on && mark && state === 'video') await run(tabId, pageMarkFilled)
+    return on ? 'entered' : 'none'
 }
 
 export const exitFullscreen = async (tabId: string) => {
     setFullscreen(tabId, false)
+    await run(tabId, pageUnfill)
     return run(tabId, pageExitFullscreen)
 }
 
+/** Fullscreen in or out. With mark, going in is undone when the picture shrinks or goes back to the browser. */
+export const toggleFullscreen = async (tabId: string, mark = false) => {
+    if (await run(tabId, pageIsFullscreen) === 'yes') return exitFullscreen(tabId)
+    return enterFullscreen(tabId, mark)
+}
+
+/** Leaves fullscreen if the picture went into it */
+export const unfillPicture = async (tabId: string) => {
+    if (await run(tabId, pageUnfill) === 'exited') setFullscreen(tabId, false)
+}
+
+export interface MediaState {
+    playing: boolean
+    muted: boolean
+    fullscreen: boolean
+    hasMedia: boolean
+}
+
+export const getMediaState = async (tabId: string): Promise<MediaState | undefined> => {
+    const json = await run(tabId, pageMediaState)
+    try {
+        return json ? JSON.parse(json) : undefined
+    } catch {
+        return undefined
+    }
+}
+
 export const applyFloatingMedia = (tabId: string, media: FloatingMedia) => run(tabId, pageFloatingMedia, media)
-export const restoreFloatingMedia = (tabId: string) => run(tabId, pageFloatingMedia, { fill: false, mute: false, volume: 1 })
+export const restoreFloatingMedia = async (tabId: string) => {
+    await unfillPicture(tabId)
+    return run(tabId, pageFloatingMedia, { mute: false, volume: 1 })
+}

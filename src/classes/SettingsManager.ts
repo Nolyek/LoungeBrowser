@@ -28,8 +28,6 @@ interface Settings {
     pipMargin?: number
     /** Float the current tab when leaving the browser */
     pipOnLeave?: boolean
-    /** Floating tabs fill the picture with their video */
-    pipFillVideo?: boolean
     /** Floating tabs are muted */
     pipMuted?: boolean
     /** A floating tab's volume, as a percentage of its own */

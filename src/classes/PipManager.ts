@@ -50,9 +50,6 @@ class PipManager {
         this.notify()
     }
 
-    get fillVideo(): boolean {
-        return !!settingsManager.settings.pipFillVideo
-    }
     get muteFloating(): boolean {
         return !!settingsManager.settings.pipMuted
     }
@@ -61,10 +58,6 @@ class PipManager {
         return settingsManager.settings.pipVolume ?? 100
     }
 
-    setFillVideo(on: boolean) {
-        settingsManager.setSetting('pipFillVideo', on)
-        this.notify()
-    }
     setMuteFloating(on: boolean) {
         settingsManager.setSetting('pipMuted', on)
         this.notify()

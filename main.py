@@ -28,8 +28,10 @@ settingManagers = {
 
 tabs: Dict[str, Tab] = {}
 
-# Keys the controller can send to a page, with their Windows virtual key codes
-PAGE_KEYS = {'Tab': 9, 'Enter': 13, 'PageUp': 33, 'PageDown': 34, 'ArrowLeft': 37, 'ArrowRight': 39}
+# Keys the controller can send to a page, with their Windows virtual key codes and DOM key codes. F is pressed for a
+# video's fullscreen, which most players take.
+PAGE_KEYS = {'Tab': (9, 'Tab'), 'Enter': (13, 'Enter'), 'PageUp': (33, 'PageUp'), 'PageDown': (34, 'PageDown'),
+             'ArrowLeft': (37, 'ArrowLeft'), 'ArrowRight': (39, 'ArrowRight'), 'f': (70, 'KeyF')}
 class Plugin:
     async def _main(self):
         decky_plugin.logger.info("Starting Plugin")
@@ -150,9 +152,10 @@ class Plugin:
         ws = getattr(tab, 'websocket', None)
         if ws is None or ws.closed:
             raise RuntimeError(f'The connection to tab {frontendId} is not open')
-        vk = PAGE_KEYS[key]
-        base = {'key': key, 'code': key, 'windowsVirtualKeyCode': vk, 'nativeVirtualKeyCode': vk, 'modifiers': 8 if shift else 0}
-        # Enter needs its text so that pages see a key press, not only key down and up
+        vk, code = PAGE_KEYS[key]
+        base = {'key': key, 'code': code, 'windowsVirtualKeyCode': vk, 'nativeVirtualKeyCode': vk, 'modifiers': 8 if shift else 0}
+        # Enter needs its text so that pages see a key press, not only key down and up. Other keys go without text, so
+        # F never types into a text box.
         down = {'type': 'keyDown', 'text': '\r', **base} if key == 'Enter' else {'type': 'rawKeyDown', **base}
         for params in (down, {'type': 'keyUp', **base}):
             await tab._send_devtools_cmd({'method': 'Input.dispatchKeyEvent', 'params': params}, False)

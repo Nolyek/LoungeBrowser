@@ -3,14 +3,14 @@
 // 2022-2024, Steam Deck Homebrew. Measuring the screen instead of assuming a Steam Deck, and the Quick Access width
 // fallback, follow Fofer's decky-steam-pip fork (https://github.com/Fofer/decky-steam-pip).
 import { Router, getGamepadNavigationTrees } from "decky-frontend-lib"
-import { VFC, useEffect, useLayoutEffect, useState } from "react"
+import { VFC, useEffect, useLayoutEffect, useRef, useState } from "react"
 import type BrowserTabHandler from "../classes/BrowserTabHandler"
 import { PipPosition, pipManager, usePip } from "../classes/PipManager"
 import { getSPWindow } from "../init"
 import { backendService } from "../classes/BackendService"
 import { UIComposition, useUIComposition } from "../lib/uiComposition"
 import { isGameInFront } from "../lib/steamRoute"
-import { applyFloatingMedia, restoreFloatingMedia } from "../lib/media"
+import { applyFloatingMedia, enterFullscreen, restoreFloatingMedia, unfillPicture } from "../lib/media"
 
 interface Rect {
     x: number
@@ -283,14 +283,14 @@ const usePageCorners = (handler: BrowserTabHandler, radius: number, viewWidth: n
 }
 
 /**
- * Fills the picture with the video, mutes it and sets its volume as the picture's settings ask, while mounted, and
- * puts the page back as it was after. Checked as often as the corners, since pages navigate and load new videos.
+ * Mutes the floating page and sets its volume as the picture's settings ask, while mounted, and puts the page back as
+ * it was after. Checked as often as the corners, since pages navigate and load new videos.
  */
 const useFloatingMedia = (handler: BrowserTabHandler) => {
     useEffect(() => {
         const apply = () => {
             if (!handler.hasTarget) return
-            applyFloatingMedia(handler.id, { fill: pipManager.fillVideo, mute: pipManager.muteFloating, volume: pipManager.volume / 100 })
+            applyFloatingMedia(handler.id, { mute: pipManager.muteFloating, volume: pipManager.volume / 100 })
         }
         apply()
         const timer = setInterval(apply, CORNERS_REFRESH_MS)
@@ -304,6 +304,30 @@ const useFloatingMedia = (handler: BrowserTabHandler) => {
     }, [])
 }
 
+/** Expanding the picture makes its video fullscreen, and shrinking it puts the page back */
+const EXPAND_SETTLE_MS = 400
+
+const useFullscreenWhenExpanded = (handler: BrowserTabHandler, expanded: boolean) => {
+    const first = useRef(true)
+    useEffect(() => {
+        // Floating starts small, and a tab that floats already fullscreen stays as it is
+        if (first.current) {
+            first.current = false
+            if (!expanded) return
+        }
+        if (!handler.hasTarget) return
+        if (!expanded) {
+            unfillPicture(handler.id)
+            return
+        }
+        // After the picture has grown, so the site lays its player out for the new size
+        const timer = setTimeout(() => {
+            if (pipManager.handler === handler && pipManager.expanded) enterFullscreen(handler.id, true)
+        }, EXPAND_SETTLE_MS)
+        return () => clearTimeout(timer)
+    }, [expanded])
+}
+
 const FloatingTab: VFC<{ handler: BrowserTabHandler }> = ({ handler }) => {
     const gameInFront = useGameInFront()
     const bounds = usePictureBounds()
@@ -311,6 +335,7 @@ const FloatingTab: VFC<{ handler: BrowserTabHandler }> = ({ handler }) => {
     const view = handler.browser.m_browserView
     usePageCorners(handler, innerRadius, width)
     useFloatingMedia(handler)
+    useFullscreenWhenExpanded(handler, usePip().expanded)
 
     useLayoutEffect(() => {
         try {

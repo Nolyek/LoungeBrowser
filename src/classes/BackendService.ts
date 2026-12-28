@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from "uuid"
 import { warnN } from "../lib/log"
 
 /** The keys main.py can send to a page (PAGE_KEYS there) */
-export type PageKey = 'Tab' | 'Enter' | 'PageUp' | 'PageDown' | 'ArrowLeft' | 'ArrowRight'
+export type PageKey = 'Tab' | 'Enter' | 'PageUp' | 'PageDown' | 'ArrowLeft' | 'ArrowRight' | 'f'
 class BackendService {
     serverApi: ServerAPI | null
     constructor() {
