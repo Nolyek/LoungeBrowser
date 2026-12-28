@@ -29,6 +29,13 @@ const KEYBOARD_HEIGHT = 0.45
 const QAM_WIDTH = 0.25
 /** A menu reaching further in than this is a misreading */
 const MAX_MENU_WIDTH = 0.5
+/** The frame's corner radius, in the Steam Deck's units */
+const FRAME_RADIUS = 6
+/**
+ * How far in from the frame the tab sits. Steam's browser views can't have round corners, so the tab sits in a rounded
+ * frame instead, inset enough that its square corners stay inside the frame's curve (which needs about 0.3 of the radius).
+ */
+const FRAME_INSET_SHARE = 0.4
 
 /** Steam's main window, in the same units as SetBounds, which Steam's own browser container gives it */
 const getScreen = () => {
@@ -138,6 +145,18 @@ export const getPictureBounds = (expanded: boolean, position: PipPosition, size:
     return roundRect({ x, y, width, height })
 }
 
+/** The rounded frame drawn behind the tab, and where the tab sits in it. Both in the same units as SetBounds. */
+export const getFrame = (bounds: Rect) => {
+    const scale = getScreen().width / DECK_WIDTH
+    const radius = Math.max(4, Math.round(FRAME_RADIUS * scale))
+    const inset = Math.ceil(radius * FRAME_INSET_SHARE)
+    return {
+        radius,
+        shadow: Math.round(4 * scale),
+        view: roundRect({ x: bounds.x + inset, y: bounds.y + inset, width: bounds.width - inset * 2, height: bounds.height - inset * 2 }),
+    }
+}
+
 const roundRect = ({ x, y, width, height }: Rect): Rect => ({
     x: Math.round(x),
     y: Math.round(y),
@@ -186,9 +205,39 @@ const useGameInFront = () => {
     return inFront
 }
 
+/**
+ * Drawn in Steam's interface just behind the tab, so the picture has round corners and a shadow and looks like it floats
+ * over the game or Steam. It can't catch clicks, and goes straight into Steam's main window, so nothing around it in
+ * Steam's page can move it.
+ */
+const Frame: VFC<{ bounds: Rect, radius: number, shadow: number }> = ({ bounds, radius, shadow }) => {
+    const frame = (
+        <div
+            style={{
+                position: 'fixed',
+                left: bounds.x,
+                top: bounds.y,
+                width: bounds.width,
+                height: bounds.height,
+                borderRadius: radius,
+                background: '#0e141b',
+                border: '1px solid rgba(255, 255, 255, 0.12)',
+                boxSizing: 'border-box',
+                boxShadow: `0 ${shadow}px ${shadow * 5}px rgba(0, 0, 0, 0.6), 0 0 ${shadow * 2}px rgba(0, 0, 0, 0.4)`,
+                pointerEvents: 'none',
+                zIndex: 10000,
+            }}
+        />
+    )
+    const body = getSPWindow()?.document?.body
+    const createPortal = (window as any).SP_REACTDOM?.createPortal
+    return body && createPortal ? createPortal(frame, body) : frame
+}
+
 const FloatingTab: VFC<{ handler: BrowserTabHandler }> = ({ handler }) => {
     const gameInFront = useGameInFront()
-    const { x, y, width, height } = usePictureBounds()
+    const bounds = usePictureBounds()
+    const { radius, shadow, view: { x, y, width, height } } = getFrame(bounds)
     const view = handler.browser.m_browserView
 
     useLayoutEffect(() => {
@@ -218,7 +267,10 @@ const FloatingTab: VFC<{ handler: BrowserTabHandler }> = ({ handler }) => {
         }
     }, [])
 
-    return gameInFront ? <KeepOverGame /> : null
+    return <>
+        <Frame bounds={bounds} radius={radius} shadow={shadow} />
+        {gameInFront && <KeepOverGame />}
+    </>
 }
 
 /** Mounted for the whole time the plugin runs, so the picture stays up wherever you go in Steam */

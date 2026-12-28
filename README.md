@@ -81,7 +81,7 @@ Float a tab over everything else in Steam, games included, to keep a video, stre
   - **Position** (eight spots around the edge), **Size** and **Margin** (how far it sits from the edge)
   - while a tab floats, **Play / Pause** for the video on the page, **Expand** to fill almost the whole screen, and **Open in Browser**
 
-The picture moves aside for Steam's menu, Quick Access and the on-screen keyboard. You can't click or type in it; open the browser for that. Video with DRM, as on Netflix or Disney+, often won't play in Steam's browser, in or out of the picture. Only one tab floats at a time, and closing that tab or killing the browser ends it.
+The picture sits in a rounded frame with a soft shadow, so it reads as floating above the game or Steam, and moves aside for Steam's menu, Quick Access and the on-screen keyboard. You can't click or type in it; open the browser for that. Video with DRM, as on Netflix or Disney+, often won't play in Steam's browser, in or out of the picture. Only one tab floats at a time, and closing that tab or killing the browser ends it.
 
 ### Controls
 
