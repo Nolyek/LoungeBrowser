@@ -35,13 +35,6 @@ export const openBrowser = () => {
     if (window.location.pathname !== '/routes' + routePath) Router.Navigate(routePath);
 };
 
-/** Floats the browser's current tab over the rest of Steam. From the browser, also goes back to wherever you were before it. */
-export const startPip = (leaveBrowser = true) => {
-    if (!status.running) return;
-    pipManager.start(tabManager.getActiveTabHandler());
-    if (leaveBrowser && window.location.pathname === '/routes' + routePath) Navigation.NavigateBack();
-};
-
 /** When the browser opens, a floating tab goes back into it, so you land on its page */
 export const returnFloatingTab = () => {
     const handler = pipManager.handler;
@@ -52,44 +45,43 @@ export const returnFloatingTab = () => {
     showBrowserTab(handler.id);
 };
 
-/** With Float When Leaving Browser on, leaving the browser floats the tab you were on */
-export const floatOnLeave = async () => {
-    if (!pipManager.floatOnLeave || !status.running) return;
-    // Kill Browser leaves the browser too, and stops it just after
-    await sleep(300);
-    if (!status.running || isOnBrowserRoute()) return;
-    pipManager.start(tabManager.getActiveTabHandler());
-};
+/** How often the picture is checked against the switch and Steam's page */
+const PICTURE_CHECK_MS = 200;
+/** Kill Browser leaves the browser and stops it just after, so leaving only floats a tab once this has passed */
+const LEAVE_SETTLE_MS = 300;
 
-/** How often Steam's page is checked for coming to or leaving the browser */
-const ROUTE_CHECK_MS = 200;
+let offBrowserSince: number | undefined;
 
 /**
- * Brings a floating tab back whenever the browser comes on screen, and floats the current tab when it goes (with Float
- * When Leaving Browser on). This follows Steam's page rather than the browser's page mounting, which doesn't happen
- * every way back to the browser. Returns a function that stops it.
+ * Makes the picture match the Picture in Picture switch: on, the tab you were on floats whenever the browser isn't on
+ * screen and goes back into its tab when it is; off, nothing floats. Returns a function that stops it.
  */
-export const watchBrowserRoute = () => {
-    let wasOnBrowser = isOnBrowserRoute();
-    const timer = setInterval(() => {
-        const onBrowser = isOnBrowserRoute();
-        if (onBrowser === wasOnBrowser) return;
-        wasOnBrowser = onBrowser;
-        if (onBrowser) returnFloatingTab();
-        else floatOnLeave();
-    }, ROUTE_CHECK_MS);
-    return () => clearInterval(timer);
+export const watchPicture = () => {
+    const timer = setInterval(syncPicture, PICTURE_CHECK_MS);
+    syncPicture();
+    return () => {
+        clearInterval(timer);
+        offBrowserSince = undefined;
+    };
 };
 
-/** Puts the floating tab back in the browser, and opens the browser on it unless stayHere is set. */
-export const endPip = (stayHere = false) => {
-    const handler = pipManager.handler;
-    if (!handler) return;
-    pipManager.stop();
-    if (stayHere || tabManager.getTabIndexById(handler.id) < 0) return;
-    tabManager.setActiveTabById(handler.id);
-    showBrowserTab(handler.id);
-    openBrowser();
+export const syncPicture = () => {
+    const onBrowser = isOnBrowserRoute();
+    if (onBrowser) offBrowserSince = undefined;
+    else offBrowserSince ??= Date.now();
+    const away = !onBrowser && Date.now() - (offBrowserSince ?? Date.now()) >= LEAVE_SETTLE_MS;
+    const float = pipManager.enabled && status.running && tabManager.tabHandlers.length > 0;
+    if (!float || onBrowser) {
+        returnFloatingTab();
+        return;
+    }
+    if (away && !pipManager.handler) pipManager.start(tabManager.getActiveTabHandler());
+};
+
+/** Turns the Picture in Picture switch on or off, and floats or brings back the tab to match right away */
+export const setPictureEnabled = (on: boolean) => {
+    pipManager.setEnabled(on);
+    syncPicture();
 };
 
 export const openUrl = (url: string, inNewtab?: boolean, autoKill = false) => {

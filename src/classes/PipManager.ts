@@ -21,7 +21,8 @@ export const PIP_SIZES = [0.7, 1, 1.3]
 export const PIP_MARGINS = [0, 30, 60]
 
 /**
- * One tab at a time can float over the rest of Steam. The tab's own browser view moves into the picture, so a video
+ * One tab at a time can float over the rest of Steam: with the switch on, the tab you were on, while the browser isn't
+ * on screen (see watchPicture). The tab's own browser view moves into the picture, so a video
  * keeps playing without reloading.
  */
 class PipManager {
@@ -39,11 +40,12 @@ class PipManager {
         return settingsManager.settings.pipMargin ?? PIP_MARGINS[1]
     }
 
-    get floatOnLeave(): boolean {
+    /** The Picture in Picture switch. Kept under its first name, from when it only floated a tab on leaving the browser. */
+    get enabled(): boolean {
         return !!settingsManager.settings.pipOnLeave
     }
 
-    setFloatOnLeave(on: boolean) {
+    setEnabled(on: boolean) {
         settingsManager.setSetting('pipOnLeave', on)
         this.notify()
     }

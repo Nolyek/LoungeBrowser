@@ -6,7 +6,7 @@ import { BrowserMountAnimationContext } from "./TabbedBrowser";
 import { browserClasses } from '../lib/staticClasses';
 import { backendService } from '../classes/BackendService';
 import { usePip } from '../classes/PipManager';
-import { endPip } from '../lib/utils';
+import { returnFloatingTab } from '../lib/utils';
 
 // Runs inside the page, so it can't use anything from outside its own body
 const pageHasTextFieldFocused = () => {
@@ -52,8 +52,8 @@ export const BrowserTab: VFC<BrowserTabProps> = (props: BrowserTabProps) => {
         clearNavNode()
     }
 
-    // Steam's browser container would hide the tab's page, or pull it back from the picture, so leave it out. Opening
-    // the browser brings a floating tab back, so this only shows if the picture starts while the browser is open.
+    // Steam's browser container would hide the tab's page, or pull it back from the picture, so leave it out. The tab
+    // comes back as soon as the browser is on screen, so this only shows for a moment.
     if (floating) {
         const placeholder = (
             <Focusable
@@ -61,7 +61,7 @@ export const BrowserTab: VFC<BrowserTabProps> = (props: BrowserTabProps) => {
                 noFocusRing={true}
                 style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
                 {...focusableActionProps}
-                onActivate={() => endPip()}
+                onActivate={() => returnFloatingTab()}
                 onOKActionDescription='Bring Back'
             >
                 <div style={{ fontSize: '20px', fontWeight: 'bold' }}>Playing in picture in picture</div>

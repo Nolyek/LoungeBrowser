@@ -74,15 +74,14 @@ Open the browser from **Browser** in the Steam menu, or with **Open Browser** in
 
 Float a tab over everything else in Steam, games included, to keep a video, stream or guide in view while you play.
 
-- **Start it** with **Picture in Picture** in the Options menu (Start). The browser closes and the tab keeps playing in a small window. You can also use **Float Current Tab** in Quick Access, which floats the tab the browser is showing.
-- **Or float automatically:** turn on **Float When Leaving Browser** in Quick Access, and whenever you leave the browser, the tab you were on keeps playing in the picture.
-- **Adjust it** in the plugin's Quick Access panel, which has controls for the picture while it's up:
-  - **Play / Pause** for the video on the page
-  - **Expand** to fill almost the whole screen
+- **Turn it on** with the **Picture in Picture** switch in the plugin's Quick Access panel, or **Turn On Picture in Picture** in the Options menu (Start). It's off at first.
+- **While it's on,** leaving the browser floats the tab you were on in a small window, and it keeps playing. Opening the browser, however you get there, puts the tab back in its place. Leave again and it floats again.
+- **While it's off,** tabs only show in the browser, as they always have. Turning it off while a tab floats puts the tab back in the browser without opening it.
+- **Adjust it** in the same Quick Access panel:
   - **Position** (eight spots around the edge), **Size** and **Margin** (how far it sits from the edge)
-- **Stop it** by opening the browser: the floating tab goes back into it, right where it was. **Back to Tab** in Quick Access does the same, and **Stop Picture in Picture** ends it without opening the browser.
+  - while a tab floats, **Play / Pause** for the video on the page, **Expand** to fill almost the whole screen, and **Open in Browser**
 
-The picture moves aside for Steam's menu, Quick Access and the on-screen keyboard. You can't click or type in it; bring it back to the tab for that. Video with DRM, as on Netflix or Disney+, often won't play in Steam's browser, in or out of the picture. Only one tab floats at a time, and closing that tab or killing the browser ends it.
+The picture moves aside for Steam's menu, Quick Access and the on-screen keyboard. You can't click or type in it; open the browser for that. Video with DRM, as on Netflix or Disney+, often won't play in Steam's browser, in or out of the picture. Only one tab floats at a time, and closing that tab or killing the browser ends it.
 
 ### Controls
 

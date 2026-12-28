@@ -2,9 +2,7 @@ import { ButtonItem, PanelSection, PanelSectionRow, SliderField, ToggleField } f
 import { VFC } from "react"
 import { backendService } from "../classes/BackendService"
 import { PIP_MARGINS, PIP_SIZES, PipPosition, pipManager, pipPositionNames, usePip } from "../classes/PipManager"
-import { tabManager } from "../classes/TabManager"
-import { status } from "../pluginState"
-import { endPip, startPip } from "../lib/utils"
+import { openBrowser, setPictureEnabled } from "../lib/utils"
 
 // Runs inside the page, so it can't use anything from outside its own body
 const togglePlayback = () => {
@@ -30,63 +28,44 @@ const marginLabels = [
     { notchIndex: 2, label: 'L', value: PIP_MARGINS[2] },
 ]
 
-const FloatOnLeaveToggle: VFC<{ on: boolean }> = ({ on }) => (
-    <PanelSectionRow>
-        <ToggleField
-            label='Float When Leaving Browser'
-            description='Leaving the browser floats the tab you were on. Opening the browser puts it back.'
-            checked={on}
-            onChange={checked => pipManager.setFloatOnLeave(checked)}
-        />
-    </PanelSectionRow>
-)
-
 export const PipQAMSection: VFC = () => {
     const pip = usePip()
     const handler = pip.handler
 
-    if (!handler) {
-        return (
-            <PanelSection title='Picture in Picture'>
-                {status.running && <PanelSectionRow>
-                    <ButtonItem
-                        layout='below'
-                        disabled={tabManager.tabHandlers.length === 0}
-                        description='Floats the current tab over everything else, so you can watch it while you play.'
-                        onClick={() => startPip()}
-                    >
-                        Float Current Tab
-                    </ButtonItem>
-                </PanelSectionRow>}
-                <FloatOnLeaveToggle on={pip.floatOnLeave} />
-            </PanelSection>
-        )
-    }
-
     return (
         <PanelSection title='Picture in Picture'>
             <PanelSectionRow>
-                <div style={{ fontSize: '12px', opacity: 0.7, wordBreak: 'break-word', paddingBottom: '4px' }}>
-                    {handler.tab.title || handler.browser.m_URLRequested}
-                </div>
-            </PanelSectionRow>
-            <PanelSectionRow>
-                <ButtonItem
-                    layout='below'
-                    disabled={!handler.hasTarget}
-                    onClick={() => backendService.runInTarget(handler.id, togglePlayback).catch(() => { })}
-                >
-                    Play / Pause
-                </ButtonItem>
-            </PanelSectionRow>
-            <PanelSectionRow>
                 <ToggleField
-                    label='Expand'
-                    checked={pip.expanded}
-                    onChange={checked => pipManager.setExpanded(checked)}
+                    label='Picture in Picture'
+                    description='Away from the browser, the tab you were on floats over everything else, games included. Opening the browser puts it back in its tab.'
+                    checked={pip.enabled}
+                    onChange={checked => setPictureEnabled(checked)}
                 />
             </PanelSectionRow>
-            {!pip.expanded && <>
+            {handler && <>
+                <PanelSectionRow>
+                    <div style={{ fontSize: '12px', opacity: 0.7, wordBreak: 'break-word', paddingBottom: '4px' }}>
+                        {handler.tab.title || handler.browser.m_URLRequested}
+                    </div>
+                </PanelSectionRow>
+                <PanelSectionRow>
+                    <ButtonItem
+                        layout='below'
+                        disabled={!handler.hasTarget}
+                        onClick={() => backendService.runInTarget(handler.id, togglePlayback).catch(() => { })}
+                    >
+                        Play / Pause
+                    </ButtonItem>
+                </PanelSectionRow>
+                <PanelSectionRow>
+                    <ToggleField
+                        label='Expand'
+                        checked={pip.expanded}
+                        onChange={checked => pipManager.setExpanded(checked)}
+                    />
+                </PanelSectionRow>
+            </>}
+            {pip.enabled && !pip.expanded && <>
                 <PanelSectionRow>
                     <SliderField
                         label='Position'
@@ -126,17 +105,11 @@ export const PipQAMSection: VFC = () => {
                     />
                 </PanelSectionRow>
             </>}
-            <PanelSectionRow>
-                <ButtonItem layout='below' onClick={() => endPip()}>
-                    Back to Tab
+            {handler && <PanelSectionRow>
+                <ButtonItem layout='below' onClick={() => openBrowser()}>
+                    Open in Browser
                 </ButtonItem>
-            </PanelSectionRow>
-            <PanelSectionRow>
-                <ButtonItem layout='below' description='The tab stays open in the browser.' onClick={() => endPip(true)}>
-                    Stop Picture in Picture
-                </ButtonItem>
-            </PanelSectionRow>
-            <FloatOnLeaveToggle on={pip.floatOnLeave} />
+            </PanelSectionRow>}
         </PanelSection>
     )
 }

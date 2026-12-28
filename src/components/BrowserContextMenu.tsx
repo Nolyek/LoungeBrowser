@@ -13,7 +13,8 @@ import { status } from '../pluginState';
 import { rerenderBrowser } from './TabbedBrowser';
 import { classes } from '../lib/staticClasses';
 import { isDefaultTab } from '../lib/defaultTabs';
-import { startPip } from '../lib/utils';
+import { setPictureEnabled } from '../lib/utils';
+import { pipManager } from '../classes/PipManager';
 
 type SubemenuProps = MenuItemProps & MenuGroupProps
 
@@ -187,8 +188,8 @@ export const BrowserContextMenu: VFC<BrowserContextMenuProps> = ({ menu, tabMana
             <MenuItem onClick={() => { tabManager.getActiveTabBrowserView().Reload() }}>
                 Refresh Page
             </MenuItem>
-            <MenuItem onClick={() => startPip()}>
-                Picture in Picture
+            <MenuItem onClick={() => setPictureEnabled(!pipManager.enabled)}>
+                {pipManager.enabled ? 'Turn Off Picture in Picture' : 'Turn On Picture in Picture'}
             </MenuItem>
             <div className={gamepadContextMenuClasses.ContextMenuSeparator} />
             {addToFavoritesMenuItem}
