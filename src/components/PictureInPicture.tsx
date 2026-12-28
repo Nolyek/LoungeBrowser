@@ -7,6 +7,7 @@ import { VFC, useEffect, useLayoutEffect, useState } from "react"
 import type BrowserTabHandler from "../classes/BrowserTabHandler"
 import { PipPosition, pipManager, usePip } from "../classes/PipManager"
 import { getSPWindow } from "../init"
+import { backendService } from "../classes/BackendService"
 import { UIComposition, useUIComposition } from "../lib/uiComposition"
 import { isGameInFront } from "../lib/steamRoute"
 
@@ -30,12 +31,16 @@ const QAM_WIDTH = 0.25
 /** A menu reaching further in than this is a misreading */
 const MAX_MENU_WIDTH = 0.5
 /** The frame's corner radius, in the Steam Deck's units */
-const FRAME_RADIUS = 6
+const FRAME_RADIUS = 4.5
 /**
- * How far in from the frame the tab sits. Steam's browser views can't have round corners, so the tab sits in a rounded
- * frame instead, inset enough that its square corners stay inside the frame's curve (which needs about 0.3 of the radius).
+ * How far in from the frame the tab sits, as a share of the radius. Steam's browser views can't have round corners or
+ * show through, so the page's own corners get painted in the frame's colour (see roundPageCorners), and the tab's square
+ * corners have to stay inside the frame's curve, which needs about 0.3 of the radius.
  */
-const FRAME_INSET_SHARE = 0.4
+const FRAME_INSET_SHARE = 0.3
+const FRAME_COLOR = '#0e141b'
+/** Pages reload and navigate, losing the corners, so they're put back this often */
+const CORNERS_REFRESH_MS = 2000
 
 /** Steam's main window, in the same units as SetBounds, which Steam's own browser container gives it */
 const getScreen = () => {
@@ -152,6 +157,8 @@ export const getFrame = (bounds: Rect) => {
     const inset = Math.ceil(radius * FRAME_INSET_SHARE)
     return {
         radius,
+        /** The page's corners, inside the frame's */
+        innerRadius: radius - inset,
         shadow: Math.round(4 * scale),
         view: roundRect({ x: bounds.x + inset, y: bounds.y + inset, width: bounds.width - inset * 2, height: bounds.height - inset * 2 }),
     }
@@ -220,9 +227,7 @@ const Frame: VFC<{ bounds: Rect, radius: number, shadow: number }> = ({ bounds, 
                 width: bounds.width,
                 height: bounds.height,
                 borderRadius: radius,
-                background: '#0e141b',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                boxSizing: 'border-box',
+                background: FRAME_COLOR,
                 boxShadow: `0 ${shadow}px ${shadow * 5}px rgba(0, 0, 0, 0.6), 0 0 ${shadow * 2}px rgba(0, 0, 0, 0.4)`,
                 pointerEvents: 'none',
                 zIndex: 10000,
@@ -234,11 +239,54 @@ const Frame: VFC<{ bounds: Rect, radius: number, shadow: number }> = ({ bounds, 
     return body && createPortal ? createPortal(frame, body) : frame
 }
 
+// Runs inside the page, so it can't use anything from outside its own body. A radius of 0 takes the corners away.
+const roundPageCorners = (radius: number, viewWidth: number, color: string) => {
+    const id = 'lounge-browser-picture-corners'
+    let host = document.getElementById(id)
+    if (radius <= 0 || !viewWidth) {
+        host?.remove()
+        return
+    }
+    // The page's pixels needn't be Steam's
+    const r = radius * (window.innerWidth / viewWidth)
+    if (!host) {
+        host = document.createElement('div')
+        host.id = id
+        for (let i = 0; i < 4; i++) host.appendChild(document.createElement('div'))
+        document.documentElement.appendChild(host)
+    }
+    host.style.cssText = 'all: initial; position: fixed; inset: 0; pointer-events: none; z-index: 2147483647;'
+    const corners = [['top', 'left', '100% 100%'], ['top', 'right', '0% 100%'], ['bottom', 'left', '100% 0%'], ['bottom', 'right', '0% 0%']]
+    corners.forEach(([v, h, center], i) => {
+        const corner = host!.children[i] as HTMLElement
+        corner.style.cssText = `all: initial; position: fixed; ${v}: 0; ${h}: 0; width: ${r}px; height: ${r}px; pointer-events: none; ` +
+            `background: radial-gradient(circle at ${center}, transparent ${Math.max(0, r - 0.75)}px, ${color} ${r}px);`
+    })
+}
+
+/** Rounds the floating page's own corners to match the frame, while mounted */
+const usePageCorners = (handler: BrowserTabHandler, radius: number, viewWidth: number) => {
+    useEffect(() => {
+        const apply = () => {
+            if (!handler.hasTarget) return
+            backendService.runInTarget(handler.id, roundPageCorners, false, radius, viewWidth, FRAME_COLOR).catch(() => { })
+        }
+        apply()
+        const timer = setInterval(apply, CORNERS_REFRESH_MS)
+        return () => clearInterval(timer)
+    }, [radius, viewWidth])
+    // Back in the browser, the page shows square again
+    useEffect(() => () => {
+        backendService.runInTarget(handler.id, roundPageCorners, false, 0, 0, FRAME_COLOR).catch(() => { })
+    }, [])
+}
+
 const FloatingTab: VFC<{ handler: BrowserTabHandler }> = ({ handler }) => {
     const gameInFront = useGameInFront()
     const bounds = usePictureBounds()
-    const { radius, shadow, view: { x, y, width, height } } = getFrame(bounds)
+    const { radius, innerRadius, shadow, view: { x, y, width, height } } = getFrame(bounds)
     const view = handler.browser.m_browserView
+    usePageCorners(handler, innerRadius, width)
 
     useLayoutEffect(() => {
         try {
