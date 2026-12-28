@@ -1,21 +1,8 @@
 import { ButtonItem, PanelSection, PanelSectionRow, SliderField, ToggleField } from "decky-frontend-lib"
 import { VFC } from "react"
-import { backendService } from "../classes/BackendService"
 import { PIP_MARGINS, PIP_SIZES, PipPosition, pipManager, pipPositionNames, usePip } from "../classes/PipManager"
 import { openBrowser, setPictureEnabled } from "../lib/utils"
-
-// Runs inside the page, so it can't use anything from outside its own body
-const togglePlayback = () => {
-    const videos = Array.from(document.querySelectorAll('video'))
-    if (videos.some(video => !video.paused)) {
-        videos.forEach(video => video.pause())
-        return 'paused'
-    }
-    const largest = videos.sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0]
-    if (!largest) return 'none'
-    largest.play()
-    return 'playing'
-}
+import { toggleFullscreen, toggleMute, togglePlayback } from "../lib/media"
 
 const sizeLabels = [
     { notchIndex: 0, label: 'S', value: PIP_SIZES[0] },
@@ -52,9 +39,24 @@ export const PipQAMSection: VFC = () => {
                     <ButtonItem
                         layout='below'
                         disabled={!handler.hasTarget}
-                        onClick={() => backendService.runInTarget(handler.id, togglePlayback).catch(() => { })}
+                        onClick={() => togglePlayback(handler.id)}
                     >
                         Play / Pause
+                    </ButtonItem>
+                </PanelSectionRow>
+                <PanelSectionRow>
+                    <ButtonItem layout='below' disabled={!handler.hasTarget} onClick={() => toggleMute(handler.id)}>
+                        Mute / Unmute
+                    </ButtonItem>
+                </PanelSectionRow>
+                <PanelSectionRow>
+                    <ButtonItem
+                        layout='below'
+                        disabled={!handler.hasTarget}
+                        description='Makes the video fill the picture, or puts the page back.'
+                        onClick={() => toggleFullscreen(handler.id)}
+                    >
+                        Fullscreen Video
                     </ButtonItem>
                 </PanelSectionRow>
                 <PanelSectionRow>

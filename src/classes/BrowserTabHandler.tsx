@@ -10,6 +10,7 @@ import { MicIcon } from '../components/MicIcon'
 import { killBrowser, maxLifetimeReplacePatch } from '../lib/utils'
 import { ReactElement } from 'react'
 import { backendService } from './BackendService'
+import { toggleFullscreen, toggleMute } from '../lib/media';
 
 interface Tab extends Omit<_Tab, 'content'> {
     content: ReactElement;
@@ -113,6 +114,14 @@ export default class BrowserTabHandler {
                         browser.m_browserView.GoForward()
                         break
 
+                    case GamepadButton.RSTICK_CLICK:
+                        toggleFullscreen(id)
+                        break
+
+                    case GamepadButton.LSTICK_CLICK:
+                        toggleMute(id)
+                        break
+
                     case GamepadButton.SELECT:
                         //focus searchbar or show search modal
                         if (!searchBarState.useFallbackSearch && searchBarNavFocusable && searchBarNavFocusable.BTakeFocus) searchBarNavFocusable.BTakeFocus();
@@ -128,6 +137,8 @@ export default class BrowserTabHandler {
                 [GamepadButton.REAR_LEFT_LOWER]: 'Prev Link',
                 [GamepadButton.REAR_RIGHT_LOWER]: 'Next Link',
                 [GamepadButton.SELECT]: 'Search',
+                [GamepadButton.RSTICK_CLICK]: 'Fullscreen',
+                [GamepadButton.LSTICK_CLICK]: 'Mute',
             },
             onCancelActionDescription: 'Back',
             onSecondaryActionDescription: 'Close Tab',

@@ -79,7 +79,7 @@ Float a tab over everything else in Steam, games included, to keep a video, stre
 - **While it's off,** tabs only show in the browser, as they always have. Turning it off while a tab floats puts the tab back in the browser without opening it.
 - **Adjust it** in the same Quick Access panel:
   - **Position** (eight spots around the edge), **Size** and **Margin** (how far it sits from the edge)
-  - while a tab floats, **Play / Pause** for the video on the page, **Expand** to fill almost the whole screen, and **Open in Browser**
+  - while a tab floats, **Play / Pause** and **Mute / Unmute** for the page, **Fullscreen Video** to make the video fill the picture instead of the whole page, **Expand** to fill almost the whole screen, and **Open in Browser**
 
 The picture sits in a rounded frame with a soft shadow, so it reads as floating above the game or Steam, and moves aside for Steam's menu, Quick Access and the on-screen keyboard. You can't click or type in it; open the browser for that. Video with DRM, as on Netflix or Disney+, often won't play in Steam's browser, in or out of the picture. Only one tab floats at a time, and closing that tab or killing the browser ends it.
 
@@ -96,8 +96,10 @@ The picture sits in a rounded frame with a soft shadow, so it reads as floating 
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/l4-light.svg"><img height="16px" alt="L4" src="assets/button-icons/l4-dark.svg"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/r4-light.svg"><img height="16px" alt="R4" src="assets/button-icons/r4-dark.svg"></picture> | Page back / forward |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_up-light.svg"><img height="16px" alt="D-pad up" src="assets/button-icons/dpad_up-dark.svg"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_down-light.svg"><img height="16px" alt="D-pad down" src="assets/button-icons/dpad_down-dark.svg"></picture> | Scroll a screen up / down (Page Up / Page Down) |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_left-light.svg"><img height="16px" alt="D-pad left" src="assets/button-icons/dpad_left-dark.svg"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_right-light.svg"><img height="16px" alt="D-pad right" src="assets/button-icons/dpad_right-dark.svg"></picture> | Left / right arrow keys |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/r3-light.svg"><img height="16px" alt="R3 (right stick click)" src="assets/button-icons/r3-dark.svg"></picture> | Make the video fullscreen in the tab, or leave fullscreen |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/l3-light.svg"><img height="16px" alt="L3 (left stick click)" src="assets/button-icons/l3-dark.svg"></picture> | Mute or unmute the page |
 | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/select-light.svg"><img height="16px" alt="Select" src="assets/button-icons/select-dark.svg"></picture> | Go to the address bar, with the keyboard open |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/start-light.svg"><img height="16px" alt="Start" src="assets/button-icons/start-dark.svg"></picture> | Options menu: home, refresh, picture in picture, favorites, home page, default tabs, inspect |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/start-light.svg"><img height="16px" alt="Start" src="assets/button-icons/start-dark.svg"></picture> | Options menu: home, refresh, fullscreen video, mute, picture in picture, favorites, home page, default tabs, inspect |
 
 The trackpad or a mouse works as a pointer too. Steam's own pages, such as the Steam Store, take the controller themselves: the D-pad and A go to them, and the other buttons still work as above.
 

@@ -14,6 +14,7 @@ import { rerenderBrowser } from './TabbedBrowser';
 import { classes } from '../lib/staticClasses';
 import { isDefaultTab } from '../lib/defaultTabs';
 import { setPictureEnabled } from '../lib/utils';
+import { toggleFullscreen, toggleMute } from '../lib/media';
 import { pipManager } from '../classes/PipManager';
 
 type SubemenuProps = MenuItemProps & MenuGroupProps
@@ -187,6 +188,12 @@ export const BrowserContextMenu: VFC<BrowserContextMenuProps> = ({ menu, tabMana
             </MenuItem>
             <MenuItem onClick={() => { tabManager.getActiveTabBrowserView().Reload() }}>
                 Refresh Page
+            </MenuItem>
+            <MenuItem onClick={() => toggleFullscreen(tabManager.activeTab)}>
+                Fullscreen Video
+            </MenuItem>
+            <MenuItem onClick={() => toggleMute(tabManager.activeTab)}>
+                Mute / Unmute
             </MenuItem>
             <MenuItem onClick={() => setPictureEnabled(!pipManager.enabled)}>
                 {pipManager.enabled ? 'Turn Off Picture in Picture' : 'Turn On Picture in Picture'}
