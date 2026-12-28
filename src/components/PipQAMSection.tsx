@@ -119,7 +119,7 @@ export const PipQAMSection: VFC = () => {
                 <PanelSectionRow>
                     <ToggleField
                         label='Expand'
-                        description='Fills almost the whole screen, with the video fullscreen.'
+                        description='Fills almost the whole screen.'
                         checked={pip.expanded}
                         onChange={checked => pipManager.setExpanded(checked)}
                     />

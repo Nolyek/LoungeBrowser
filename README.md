@@ -82,7 +82,9 @@ Float a tab over everything else in Steam, games included, to keep a video, stre
   - **Mute Floating Tabs** (off at first): tabs are muted while they float and get their sound back in the browser
   - **Position** (eight spots around the edge), **Size** and **Margin** (how far it sits from the edge)
   - while a tab floats, a remote: back 10 seconds, play / pause and forward 10 seconds on top, then mute, fullscreen and back to the browser. Its buttons show what they'd do, such as pause while the video plays.
-  - **Expand** to fill almost the whole screen, with the video fullscreen. Fullscreen is on the remote only while the picture is expanded, and shrinking the picture or opening the browser puts the page back.
+  - **Expand** to fill almost the whole screen. Fullscreen is on the remote only while the picture is expanded.
+
+  A floating tab shows its video fullscreen, so the picture is just the video. Opening the browser puts the page back as it was.
 
 The picture sits in a rounded frame with a soft shadow, so it reads as floating above the game or Steam, and moves aside for Steam's menu, Quick Access and the on-screen keyboard. You can't click or type in it; open the browser for that. Video with DRM, as on Netflix or Disney+, often won't play in Steam's browser, in or out of the picture. Only one tab floats at a time, and closing that tab or killing the browser ends it.
 
